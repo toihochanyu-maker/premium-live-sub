@@ -1,0 +1,44 @@
+name: Build Premium Live Sub IPA
+on:
+  push:
+    paths:
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: Fetch upstream MIT source
+        run: |
+          git clone --depth 1 https://github.com/martinfou/live-sub.git upstream
+          git -C upstream rev-parse HEAD | tee upstream-sha.txt
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: upstream/ios
+        run: |
+          sed -i '' 's/CFBundleDisplayName: "LiveSub"/CFBundleDisplayName: "Premium Live Sub"/' project.yml
+          xcodegen generate
+      - name: Build unsigned device app
+        working-directory: upstream/ios
+        run: |
+          xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R upstream/ios/build/Build/Products/Release-iphoneos/LiveSub.app Payload/
+          test -d Payload/LiveSub.app/PlugIns/LiveSubBroadcast.appex
+          zip -qry PremiumLiveSub.ipa Payload
+          unzip -t PremiumLiveSub.ipa
+          cp upstream/LICENSE LICENSE-upstream
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PremiumLiveSub-unsigned
+          path: |
+            PremiumLiveSub.ipa
+            upstream-sha.txt
+            LICENSE-upstream
+          if-no-files-found: error
