@@ -15,6 +15,22 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/martinfou/live-sub.git upstream
           git -C upstream rev-parse HEAD | tee upstream-sha.txt
+      - name: Enable Japanese to Vietnamese
+        working-directory: upstream/ios
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("LiveSub/Translation/TranslationManager.swift")
+          s = p.read_text()
+          marker = '        AppLanguage(code: "ja-JP", langCode: "ja", name: "日本語", flag: "🇯🇵"),'
+          assert marker in s
+          s = s.replace(marker, marker + '\n        AppLanguage(code: "vi-VN", langCode: "vi", name: "Tiếng Việt", flag: "🇻🇳"),')
+          s = s.replace('?? "en-US"', '?? "ja-JP"').replace('?? "fr-FR"', '?? "vi-VN"')
+          p.write_text(s)
+          p = Path("LiveSub/Views/ContentView.swift")
+          s = p.read_text().replace('.navigationTitle("LiveSub")', '.navigationTitle("Premium Live Sub")')
+          p.write_text(s)
+          PY
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
