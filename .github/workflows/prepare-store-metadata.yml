@@ -18,7 +18,10 @@ jobs:
         run: |
           python3 marketing/prepare_metadata.py --check
           python3 marketing/prepare_metadata.py --output release/fastlane/metadata
-          cp marketing/launch-kit.md release/
+          cp marketing/launch-kit.md marketing/privacy-draft.md release/
+          cp docs/v6-device-acceptance.md release/
+          test -s release/privacy-draft.md
+          test -s release/v6-device-acceptance.md
           cp docs/app-store-release-gate.md release/
       - uses: actions/upload-artifact@v4
         with:
