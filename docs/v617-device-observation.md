@@ -1,0 +1,4 @@
+# V6.17 device observation
+User watched a 24-minute YouTube video. At minute 4–5 subtitles stalled. User returned to translation app and observed translation working, then returned to YouTube; subtitles worked until video ended. Installed version inferred from conversation, not independently verified.
+
+Hypotheses: PiP rendering/update stall, background scheduling or foreground-triggered recovery. Do not assume ASR or translation remained active throughout the stall. Prioritize independent audio ingress, ASR, translation and PiP update timestamps plus lifecycle events. Compare foreground/background transition and keep engine unchanged until evidence identifies failing stage. Acceptance: uninterrupted 24-minute replay then 60 minutes without manual app switching. No speech content in diagnostic logs.
