@@ -5,6 +5,7 @@ views = Path("LiveSub/Views")
 views.mkdir(parents=True, exist_ok=True)
 
 store = r'''import Foundation
+import Combine
 import StoreKit
 
 @MainActor
