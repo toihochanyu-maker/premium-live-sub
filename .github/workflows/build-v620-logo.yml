@@ -1,7 +1,7 @@
 name: Build Premium Live Sub V6.20-Logo ASR IPA
 on:
   push:
-    branches: [dev/v2-skills]
+    branches: [dev/v2-skills, feature/storekit-competitive-pricing]
     paths:
       - '.github/workflows/build-v620-logo.yml'
       - 'PremiumLiveSub-AppIcon.png'
@@ -83,7 +83,7 @@ jobs:
       - name: Instrument audio lifecycle
         working-directory: upstream/ios
         run: python3 ../../patches/v620-lifecycle-diagnostics.py
-      - name: Apply approved app icon only
+      - name: Add StoreKit 2 subscriptions\n        working-directory: upstream/ios\n        run: python3 ../../patches/v621-storekit.py\n      - name: Apply approved app icon only
         working-directory: upstream/ios
         run: |
           python3 - <<'PY'
