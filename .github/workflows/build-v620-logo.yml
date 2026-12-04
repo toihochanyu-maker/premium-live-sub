@@ -6,6 +6,7 @@ on:
       - '.github/workflows/build-v620-logo.yml'
       - 'PremiumLiveSub-AppIcon.png'
       - 'patches/v621-storekit.py'
+      - 'patches/v622-stable-segments.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -84,6 +85,9 @@ jobs:
       - name: Instrument audio lifecycle
         working-directory: upstream/ios
         run: python3 ../../patches/v620-lifecycle-diagnostics.py
+      - name: Stabilize finalized subtitle segments
+        working-directory: upstream/ios
+        run: python3 ../../patches/v622-stable-segments.py
       - name: Add StoreKit 2 subscriptions
         working-directory: upstream/ios
         run: python3 ../../patches/v621-storekit.py
