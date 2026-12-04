@@ -1,0 +1,2 @@
+# Build 25 rejected
+Device feedback: after 1:25 (user wording, possibly build 25), floating captions freeze, in-app translation briefly resumes then shows Japanese only. Earlier build recovered after advertisement interruptions. Do not treat build success as acceptance. Compare V5 (positive device feedback), V6.11 and V6.12. Inspect Apple session lifecycle, fallback errors, generation and recovery state. Restore known-good behavior before layout changes. Test ad interruptions and 15/60 minute sessions. No new features until accepted.
