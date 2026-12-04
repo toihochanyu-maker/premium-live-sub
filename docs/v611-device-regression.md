@@ -1,0 +1,3 @@
+# V6.11 device regression
+User reports PiP closes spontaneously around minute four; returning to app and YouTube restores operation. Screenshot shows leading ellipsis and visually left-heavy caption. Root cause unverified.
+Priority: inspect PiP delegate stop/error callbacks, ReplayKit lifecycle and background audio keepalive; record elapsed time and stop reason. Do not force restart against user intent or use private APIs. Center caption block across available width; preserve complete sentence boundaries rather than character suffix clipping. Test 15 minutes continuous then 60 minutes, landscape and portrait, with app switching. Freeze commercial additions until device acceptance.
