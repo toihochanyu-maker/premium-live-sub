@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: xcode-27
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -98,6 +98,10 @@ jobs:
           assert needle in config
           project.write_text(config.replace(needle, needle + "\n        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon"))
           PY
+      - name: Verify App Store toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -E 'iOS 27|iOS 26'
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
