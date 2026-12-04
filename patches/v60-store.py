@@ -8,7 +8,7 @@ Path("LiveSub/Views/PremiumPlansView.swift").write_text('''import SwiftUI
 import StoreKit
 
 struct PremiumPlansView: View {
-    private let ids = ["com.premiumlivesub.plus.monthly", "com.premiumlivesub.plus.yearly"]
+    private let ids = ["com.premiumlivesub.plus.monthly", "com.premiumlivesub.ai.monthly"]
     @State private var products: [Product] = []
     @State private var active = false
     @State private var status = "Checking availability"
