@@ -6,6 +6,11 @@ on:
       - '.github/workflows/build-v622.yml'
       - 'patches/v622-caption-pages.py'
   workflow_dispatch:
+    inputs:
+      commercial_preview:
+        description: 'Include read-only StoreKit preview'
+        type: boolean
+        default: false
 concurrency:
   group: premium-ios-v622-${{ github.ref }}
   cancel-in-progress: true
@@ -81,6 +86,12 @@ jobs:
       - name: Apply width measured caption pages
         working-directory: upstream/ios
         run: python3 ../../patches/v622-caption-pages.py
+      - name: Apply commercial preview
+        if: github.event_name == 'workflow_dispatch' && inputs.commercial_preview
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v60-store.py
+          python3 ../../patches/v61-restore.py
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
