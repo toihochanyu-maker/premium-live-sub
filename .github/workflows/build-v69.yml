@@ -1,0 +1,158 @@
+name: Build Premium Live Sub V6.9 IPA
+on:
+  push:
+    branches: [dev/v2-skills]
+    paths:
+      - '.github/workflows/build-v69.yml'
+      - 'patches/v69-rolling.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch upstream MIT source
+        run: |
+          git init upstream
+          git -C upstream fetch --depth 1 https://github.com/martinfou/live-sub.git a0a1af0b124e852150c4e39864d8770e632b2e1d
+          git -C upstream checkout --detach FETCH_HEAD
+          git -C upstream rev-parse HEAD | tee upstream-sha.txt
+      - name: Enable Japanese to Vietnamese
+        working-directory: upstream/ios
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("LiveSub/Translation/TranslationManager.swift")
+          s = p.read_text()
+          marker = '        AppLanguage(code: "ja-JP", langCode: "ja", name: "日本語", flag: "🇯🇵"),'
+          assert marker in s
+          s = s.replace(marker, marker + '\n        AppLanguage(code: "vi-VN", langCode: "vi", name: "Tiếng Việt", flag: "🇻🇳"),')
+          s = s.replace('?? "en-US"', '?? "ja-JP"').replace('?? "fr-FR"', '?? "vi-VN"')
+          p.write_text(s)
+          p = Path("LiveSub/Views/ContentView.swift")
+          s = p.read_text().replace('.navigationTitle("LiveSub")', '.navigationTitle("Premium Live Sub")')
+          p.write_text(s)
+          PY
+      - name: Apply V4 stability patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v2-stability.py
+      - name: Apply V3 display patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v3-display.py
+      - name: Apply V4 settings patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v4-settings.py
+      - name: Apply V6.9 font patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v5-font.py
+      - name: Apply compact subtitle patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v51-compact.py
+      - name: Apply text translation patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v52-text.py
+      - name: Apply dynamic language discovery
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v53-language-availability.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.2", "1.4.3").replace("VERSION: \"7\"", "VERSION: \"8\"").replace("CFBundleVersion: \"7\"", "CFBundleVersion: \"8\""))'
+      - name: Apply speech resume patch
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v54-resume.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.3", "1.4.4").replace("VERSION: \"8\"", "VERSION: \"9\"").replace("CFBundleVersion: \"8\"", "CFBundleVersion: \"9\""))'
+      - name: Apply photo OCR patch
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v55-photo.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.4", "1.4.5").replace("VERSION: \"9\"", "VERSION: \"10\"").replace("CFBundleVersion: \"9\"", "CFBundleVersion: \"10\""))'
+      - name: Apply speech playback patch
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v56-speak.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.5", "1.4.6").replace("VERSION: \"10\"", "VERSION: \"11\"").replace("CFBundleVersion: \"10\"", "CFBundleVersion: \"11\""))'
+      - name: Apply microphone dictation patch
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v57-dictation.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.6", "1.4.7").replace("VERSION: \"11\"", "VERSION: \"12\"").replace("CFBundleVersion: \"11\"", "CFBundleVersion: \"12\""))'
+      - name: Apply WhisperKit patch
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v58-whisper.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.7", "1.4.8").replace("VERSION: \"12\"", "VERSION: \"13\"").replace("CFBundleVersion: \"12\"", "CFBundleVersion: \"13\""))'
+      - name: Apply StoreKit preview
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v60-store.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.8", "1.5.0").replace("VERSION: \"13\"", "VERSION: \"14\"").replace("CFBundleVersion: \"13\"", "CFBundleVersion: \"14\""))'
+      - name: Apply restore support
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v61-restore.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.0", "1.5.1").replace("VERSION: \"14\"", "VERSION: \"15\"").replace("CFBundleVersion: \"14\"", "CFBundleVersion: \"15\""))'
+      - name: Apply seek recovery
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v62-seek.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.1", "1.5.2").replace("VERSION: \"15\"", "VERSION: \"16\"").replace("CFBundleVersion: \"15\"", "CFBundleVersion: \"16\""))'
+      - name: Apply seek generation invalidation
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v63-seek-generation.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.2", "1.5.3").replace("VERSION: \"16\"", "VERSION: \"17\"").replace("CFBundleVersion: \"16\"", "CFBundleVersion: \"17\""))'
+      - name: Apply interface localization
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v65-localization.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.3", "1.5.5").replace("VERSION: \"17\"", "VERSION: \"18\"").replace("CFBundleVersion: \"17\"", "CFBundleVersion: \"18\""))'
+      - name: Apply translation progress fix
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v66-translation-progress.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.5", "1.5.6").replace("VERSION: \"18\"", "VERSION: \"19\"").replace("CFBundleVersion: \"18\"", "CFBundleVersion: \"19\""))'
+      - name: Bound subtitle display text
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v67-display-tail.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.6", "1.5.7").replace("VERSION: \"19\"", "VERSION: \"20\"").replace("CFBundleVersion: \"19\"", "CFBundleVersion: \"20\""))'
+      - name: Bound translation input
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v68-input-bound.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.7", "1.5.8").replace("VERSION: \"20\"", "VERSION: \"21\"").replace("CFBundleVersion: \"20\"", "CFBundleVersion: \"21\""))'
+      - name: Apply rolling subtitles
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v69-rolling.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.8", "1.5.9").replace("VERSION: \"21\"", "VERSION: \"22\"").replace("CFBundleVersion: \"21\"", "CFBundleVersion: \"22\""))'
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: upstream/ios
+        run: |
+          sed -i '' 's/CFBundleDisplayName: "LiveSub"/CFBundleDisplayName: "Premium Live Sub"/' project.yml
+          xcodegen generate
+      - name: Build unsigned device app
+        working-directory: upstream/ios
+        run: |
+          xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R upstream/ios/build/Build/Products/Release-iphoneos/LiveSub.app Payload/
+          test -d Payload/LiveSub.app/PlugIns/LiveSubBroadcast.appex
+          zip -qry PremiumLiveSub-V6.9.ipa Payload
+          unzip -t PremiumLiveSub-V6.9.ipa
+          if [ -f upstream/LICENSE ]; then cp upstream/LICENSE LICENSE-upstream; else cp upstream/README.md LICENSE-upstream; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PremiumLiveSub-V6.9-unsigned
+          path: |
+            PremiumLiveSub-V6.9.ipa
+            upstream-sha.txt
+            LICENSE-upstream
+          if-no-files-found: error
