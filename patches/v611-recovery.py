@@ -1,10 +1,9 @@
 from pathlib import Path
 p=Path("LiveSub/Translation/TranslationManager.swift")
 s=p.read_text()
-old="        lastRequested = text\n        isTranslating = true"
+old="        isTranslating = true"
 assert old in s
-s=s.replace(old,'''        lastRequested = text
-        isTranslating = true
+s=s.replace(old,'''        isTranslating = true
         if appleReady && appleFailures < 2 && Date().timeIntervalSince(lastOutputAt) > 8 {
             if recoveryStartedAt == nil { recoveryStartedAt = Date() }
             if let started = recoveryStartedAt, Date().timeIntervalSince(started) > 8 {
