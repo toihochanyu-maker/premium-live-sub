@@ -20,7 +20,6 @@ private struct CaptionPages: View {
     @State private var pending: String? = nil
     private var layoutKey: String { "\\(width.rounded())|\\(size)|\\(count)" }
     private func load(_ value: String) {
-        guard !value.isEmpty else { pages = []; index = 0; return }
         let font = UIFont.systemFont(ofSize: size, weight: .semibold)
         let source = value as NSString
         let attributed = NSAttributedString(string: value, attributes: [.font: font])
@@ -52,7 +51,7 @@ private struct CaptionPages: View {
                 pending = nil
                 load(text)
                 while !Task.isCancelled {
-                    do { try await Task.sleep(for: .milliseconds(900)) } catch { return }
+                    do { try await Task.sleep(for: .milliseconds(1800)) } catch { return }
                     if let next = pending { pending = nil; load(next) }
                     else if index + 1 < pages.count { index += 1 }
                 }
