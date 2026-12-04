@@ -20,6 +20,7 @@ private struct CaptionPages: View {
     @State private var pending: String? = nil
     private var layoutKey: String { "\\(width.rounded())|\\(size)|\\(count)" }
     private func load(_ value: String) {
+        guard !value.isEmpty else { pages = []; index = 0; return }
         let font = UIFont.systemFont(ofSize: size, weight: .semibold)
         let source = value as NSString
         let attributed = NSAttributedString(string: value, attributes: [.font: font])
