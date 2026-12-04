@@ -1,0 +1,27 @@
+name: Prepare App Store metadata
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/v2-skills]
+    paths:
+      - 'marketing/**'
+      - '.github/workflows/prepare-store-metadata.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and generate localized metadata
+        run: |
+          python3 marketing/prepare_metadata.py --check
+          python3 marketing/prepare_metadata.py --output release/fastlane/metadata
+          cp marketing/launch-kit.md release/
+          cp docs/app-store-release-gate.md release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PremiumLiveSub-store-drafts
+          path: release/
+          if-no-files-found: error
