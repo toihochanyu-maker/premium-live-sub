@@ -55,12 +55,10 @@ jobs:
         working-directory: upstream/ios
         run: |
           python3 ../../patches/v614-asr-rotation.py
-          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.13", "1.5.14").replace("VERSION: \"26\"", "VERSION: \"27\"").replace("CFBundleVersion: \"26\"", "CFBundleVersion: \"27\""))'
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.13", "1.5.15").replace("VERSION: \"26\"", "VERSION: \"28\"").replace("CFBundleVersion: \"26\"", "CFBundleVersion: \"28\""))'
       - name: Apply transport recovery
         working-directory: upstream/ios
-        run: |
-          python3 ../../patches/v615-transport-recovery.py
-          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.14", "1.5.15").replace("VERSION: \"27\"", "VERSION: \"28\"").replace("CFBundleVersion: \"27\"", "CFBundleVersion: \"28\""))'
+        run: python3 ../../patches/v615-transport.py
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
