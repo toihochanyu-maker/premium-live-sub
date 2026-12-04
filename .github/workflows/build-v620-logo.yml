@@ -96,7 +96,7 @@ jobs:
           config = project.read_text()
           needle = "        INFOPLIST_FILE: LiveSub/Resources/Info.plist"
           assert needle in config
-          project.write_text(config.replace(needle, needle + "\\n        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon"))
+          project.write_text(config.replace(needle, needle + "\n        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon"))
           PY
       - name: Install XcodeGen
         run: brew install xcodegen
