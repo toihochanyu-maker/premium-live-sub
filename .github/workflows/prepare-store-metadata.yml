@@ -18,7 +18,7 @@ jobs:
         run: |
           python3 marketing/prepare_metadata.py --check
           python3 marketing/prepare_metadata.py --output release/fastlane/metadata
-          cp marketing/launch-kit.md marketing/privacy-draft.md release/
+          cp marketing/launch-kit.md marketing/privacy-draft.md marketing/organic-launch-7days.md release/
           cp docs/v6-device-acceptance.md release/
           test -s release/privacy-draft.md
           test -s release/v6-device-acceptance.md
