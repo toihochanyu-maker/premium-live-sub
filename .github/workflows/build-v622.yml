@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/build-v622.yml'
       - 'patches/v622-caption-pages.py'
+      - 'patches/v60-store.py'
+      - 'patches/v61-restore.py'
   workflow_dispatch:
     inputs:
       commercial_preview:
@@ -18,6 +20,10 @@ permissions:
   contents: read
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [stable, commercial-preview]
     runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
@@ -87,7 +93,7 @@ jobs:
         working-directory: upstream/ios
         run: python3 ../../patches/v622-caption-pages.py
       - name: Apply commercial preview
-        if: github.event_name == 'workflow_dispatch' && inputs.commercial_preview
+        if: matrix.variant == 'commercial-preview'
         working-directory: upstream/ios
         run: |
           python3 ../../patches/v60-store.py
@@ -113,7 +119,7 @@ jobs:
           if [ -f upstream/LICENSE ]; then cp upstream/LICENSE LICENSE-upstream; else cp upstream/README.md LICENSE-upstream; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: PremiumLiveSub-V6.22-unsigned-${{ github.sha }}
+          name: PremiumLiveSub-V6.22-${{ matrix.variant }}-unsigned-${{ github.sha }}
           path: |
             PremiumLiveSub-V6.22.ipa
             upstream-sha.txt
