@@ -52,8 +52,8 @@ private struct CaptionPages: View {
                 load(text)
                 while !Task.isCancelled {
                     do { try await Task.sleep(for: .milliseconds(1800)) } catch { return }
-                    if index + 1 < pages.count { index += 1 }
-                    else if let next = pending { pending = nil; load(next) }
+                    if let next = pending { pending = nil; load(next) }
+                    else if index + 1 < pages.count { index += 1 }
                 }
             }
     }
