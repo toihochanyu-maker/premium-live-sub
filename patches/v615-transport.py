@@ -1,0 +1,15 @@
+from pathlib import Path
+p=Path("LiveSubBroadcast/SampleHandler.swift")
+s=p.read_text()
+s=s.replace("    private var isConnected = false","    private var isConnected = false\n    private var nextAttempt = Date.distantPast")
+s=s.replace("            if !isConnected {\n                isConnected = client.connect()\n            }","            if !isConnected && Date() >= nextAttempt {\n                nextAttempt = Date().addingTimeInterval(1)\n                isConnected = client.connect()\n            }")
+s=s.replace('        logger.info("Broadcast paused")','        logger.info("Broadcast paused")\n        client.disconnect()\n        isConnected = false')
+p.write_text(s)
+p=Path("LiveSubBroadcast/AudioSocketClient.swift")
+s=p.read_text().replace("timeval(tv_sec: 1, tv_usec: 0)","timeval(tv_sec: 0, tv_usec: 150000)")
+s=s.replace("        sendDebug(\"extension connected\")\n        return true","        return sendDebug(\"extension connected\")")
+p.write_text(s)
+p=Path("LiveSub/IPC/AudioSocketServer.swift")
+s=p.read_text().replace("            clientFD = fd","            clientFD = fd\n            var receiveTimeout = timeval(tv_sec: 5, tv_usec: 0)\n            setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &receiveTimeout, socklen_t(MemoryLayout<timeval>.size))",1)
+p.write_text(s)
+assert "receiveTimeout" in s
