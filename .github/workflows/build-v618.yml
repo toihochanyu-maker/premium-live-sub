@@ -1,0 +1,97 @@
+name: Build Premium Live Sub V6.18 ASR IPA
+on:
+  push:
+    branches: [dev/v2-skills]
+    paths:
+      - '.github/workflows/build-v618.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch upstream MIT source
+        run: |
+          git init upstream
+          git -C upstream fetch --depth 1 https://github.com/martinfou/live-sub.git a0a1af0b124e852150c4e39864d8770e632b2e1d
+          git -C upstream checkout --detach FETCH_HEAD
+          git -C upstream rev-parse HEAD | tee upstream-sha.txt
+      - name: Enable Japanese to Vietnamese
+        working-directory: upstream/ios
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("LiveSub/Translation/TranslationManager.swift")
+          s = p.read_text()
+          marker = '        AppLanguage(code: "ja-JP", langCode: "ja", name: "日本語", flag: "🇯🇵"),'
+          assert marker in s
+          s = s.replace(marker, marker + '\n        AppLanguage(code: "vi-VN", langCode: "vi", name: "Tiếng Việt", flag: "🇻🇳"),')
+          s = s.replace('?? "en-US"', '?? "ja-JP"').replace('?? "fr-FR"', '?? "vi-VN"')
+          p.write_text(s)
+          p = Path("LiveSub/Views/ContentView.swift")
+          s = p.read_text().replace('.navigationTitle("LiveSub")', '.navigationTitle("Premium Live Sub")')
+          p.write_text(s)
+          PY
+      - name: Apply V4 stability patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v2-stability.py
+      - name: Apply V3 display patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v3-display.py
+      - name: Apply V4 settings patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v4-settings.py
+      - name: Apply V5 font patch
+        working-directory: upstream/ios
+        run: python3 ../../patches/v5-font.py
+      - name: Mark recovery baseline
+        working-directory: upstream/ios
+        run: |
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.4.0", "1.5.13").replace("VERSION: \"5\"", "VERSION: \"26\"").replace("CFBundleVersion: \"5\"", "CFBundleVersion: \"26\""))'
+      - name: Apply ASR session rotation
+        working-directory: upstream/ios
+        run: |
+          python3 ../../patches/v614-asr-rotation.py
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.13", "1.5.18").replace("VERSION: \"26\"", "VERSION: \"31\"").replace("CFBundleVersion: \"26\"", "CFBundleVersion: \"31\""))'
+      - name: Apply transport recovery
+        working-directory: upstream/ios
+        run: python3 ../../patches/v615-transport.py
+      - name: Apply bounded audio delivery
+        working-directory: upstream/ios
+        run: python3 ../../patches/v616-bounded-audio.py
+      - name: Reduce redundant work
+        working-directory: upstream/ios
+        run: python3 ../../patches/v617-reduce-work.py
+      - name: Correct PiP containment
+        working-directory: upstream/ios
+        run: python3 ../../patches/v618-pip-containment.py
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: upstream/ios
+        run: |
+          sed -i '' 's/CFBundleDisplayName: "LiveSub"/CFBundleDisplayName: "Premium Live Sub"/' project.yml
+          xcodegen generate
+      - name: Build unsigned device app
+        working-directory: upstream/ios
+        run: |
+          xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R upstream/ios/build/Build/Products/Release-iphoneos/LiveSub.app Payload/
+          test -d Payload/LiveSub.app/PlugIns/LiveSubBroadcast.appex
+          zip -qry PremiumLiveSub-V6.18.ipa Payload
+          unzip -t PremiumLiveSub-V6.18.ipa
+          if [ -f upstream/LICENSE ]; then cp upstream/LICENSE LICENSE-upstream; else cp upstream/README.md LICENSE-upstream; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PremiumLiveSub-V6.18-unsigned
+          path: |
+            PremiumLiveSub-V6.18.ipa
+            upstream-sha.txt
+            LICENSE-upstream
+          if-no-files-found: error
