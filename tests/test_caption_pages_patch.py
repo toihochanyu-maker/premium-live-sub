@@ -24,6 +24,8 @@ class CaptionPagesTests(unittest.TestCase):
             self.assertIn("disablesAnimations = true", s)
 
             # Clearing the source must discard queued stale captions immediately.
+            self.assertIn("guard !value.isEmpty else { pages = []; index = 0; return }", s)
+            self.assertLess(s.index("guard !value.isEmpty else"), s.index("CTTypesetterCreateWithAttributedString"))
             self.assertIn("if value.isEmpty || pages.isEmpty { pending = nil; load(value) }", s)
             self.assertIn("pages = stride(from: 0, to: lines.count, by: count)", s)
             self.assertIn("index = 0", s[s.index("private func load"):s.index("var body: some View")])
