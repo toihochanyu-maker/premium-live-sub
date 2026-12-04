@@ -115,15 +115,6 @@ import StoreKit
 struct PremiumPlansView: View {
     @StateObject private var store = PremiumStore()
 
-    private var groupedProducts: [(String, [Product])] {
-        let groups = [
-            ("Basic", store.products.filter { $0.id.contains(".basic.") }),
-            ("Pro", store.products.filter { $0.id.contains(".pro.") }),
-            ("Max", store.products.filter { $0.id.contains(".max.") })
-        ]
-        return groups.filter { !$0.1.isEmpty }
-    }
-
     var body: some View {
         Form {
             Section {
@@ -135,8 +126,11 @@ struct PremiumPlansView: View {
                     .foregroundStyle(.secondary)
             }
 
-            ForEach(groupedProducts, id: \.0) { name, products in
-                Section(name) {
+            ForEach(["Basic", "Pro", "Max"], id: \.self) { name in
+                let planKey = name.lowercased()
+                let products = store.products.filter { $0.id.contains("." + planKey + ".") }
+                if !products.isEmpty {
+                    Section(name) {
                     ForEach(products, id: \.id) { product in
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 3) {
@@ -154,6 +148,7 @@ struct PremiumPlansView: View {
                             .buttonStyle(.borderedProminent)
                             .disabled(store.isBusy || store.activeProductIDs.contains(product.id))
                         }
+                    }
                     }
                 }
             }
