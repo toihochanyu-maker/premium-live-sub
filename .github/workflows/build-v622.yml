@@ -4,7 +4,11 @@ on:
     branches: [dev/v2-skills]
     paths:
       - '.github/workflows/build-v622.yml'
+      - 'patches/v622-caption-pages.py'
   workflow_dispatch:
+concurrency:
+  group: premium-ios-v622-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -98,7 +102,7 @@ jobs:
           if [ -f upstream/LICENSE ]; then cp upstream/LICENSE LICENSE-upstream; else cp upstream/README.md LICENSE-upstream; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: PremiumLiveSub-V6.22-unsigned
+          name: PremiumLiveSub-V6.22-unsigned-${{ github.sha }}
           path: |
             PremiumLiveSub-V6.22.ipa
             upstream-sha.txt
