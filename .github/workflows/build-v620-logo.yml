@@ -4,7 +4,7 @@ on:
     branches: [dev/v2-skills]
     paths:
       - '.github/workflows/build-v620-logo.yml'
-      - 'branding/PremiumLiveSub-AppIcon.png'
+      - 'PremiumLiveSub-AppIcon.png'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
           ref: ${{ github.sha }}
           path: logo-input
       - name: Verify logo input
-        run: test -f logo-input/branding/PremiumLiveSub-AppIcon.png
+        run: test -f logo-input/PremiumLiveSub-AppIcon.png
       - name: Fetch upstream MIT source
         run: |
           git init upstream
@@ -90,7 +90,7 @@ jobs:
           import json, pathlib, shutil
           p = list(pathlib.Path("LiveSub").rglob("AppIcon.appiconset"))
           assert len(p) == 1, p
-          shutil.copyfile("../../logo-input/branding/PremiumLiveSub-AppIcon.png", p[0]/"AppIcon.png")
+          shutil.copyfile("../../logo-input/PremiumLiveSub-AppIcon.png", p[0]/"AppIcon.png")
           (p[0]/"Contents.json").write_text(json.dumps({"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}))
           PY
       - name: Install XcodeGen
