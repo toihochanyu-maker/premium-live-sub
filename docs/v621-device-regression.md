@@ -1,3 +1,6 @@
 # V6.21 device regression
 User reports one-line captions look good but clip long sentences. After switching to two lines, captions stalled; returning to the app felt laggy and user closed it. Engine stall versus rendering overload remains unconfirmed.
 Use V6.20 as last user-tested 24-minute baseline. Do not promote V6.21. Next candidate: bounded width-aware caption paging, fixed layout, no animation, avoid recomputing on unrelated audio updates. Measure audio ingress, recognition and translation progress separately. Test switching line count during playback and 24/60-minute sessions. Do not claim complete text delivery when incoming rate exceeds reading rate.
+
+## Sticky-prefix regression (V6.21.1)
+Replay three independent utterances: `Tôi muốn đi mua đồ`, `Đồ ở đây ngon lắm`, `Chúng ta đi mua thôi`. Reject if the first prefix persists in either subsequent cue. Repeat across the 50-second ASR rotation and for 30 minutes. Compare raw ASR, translation output and overlay separately; do not strip repeated words heuristically. Apple SFTranscription.formattedString is cumulative within a request; segments and isFinal distinguish recognition updates. https://developer.apple.com/documentation/speech/sftranscription
