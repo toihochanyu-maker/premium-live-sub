@@ -6,4 +6,10 @@ platform :ios do
     sh("python3", File.join(root, "marketing/prepare_metadata.py"), "--check")
     sh("python3", File.join(root, "marketing/prepare_metadata.py"), "--output", File.join(root, "release/fastlane/metadata"))
   end
+  desc "Frame existing real iOS screenshots locally; never uploads"
+  lane :frame_preview do |options|
+    path = File.expand_path(options[:path].to_s)
+    UI.user_error!("Provide a directory of real screenshots via path:") unless options[:path] && File.directory?(path) && !Dir.glob(File.join(path, '**', '*.png')).empty?
+    frame_screenshots(path: path, use_platform: 'IOS', resume: true)
+  end
 end
