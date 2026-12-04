@@ -17,3 +17,8 @@ class CaptionPagesTests(unittest.TestCase):
             self.assertIn("pending = value", s)
             self.assertIn("Task.isCancelled", s)
             self.assertNotIn("Text(primaryText)", s)
+
+            self.assertIn("Task.sleep(for: .milliseconds(900))", s)
+            self.assertLess(s.index("if let next = pending"), s.index("else if index + 1 < pages.count"))
+            self.assertIn("pending = nil; load(next)", s)
+            self.assertIn("disablesAnimations = true", s)
