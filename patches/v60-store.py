@@ -31,6 +31,13 @@ struct PremiumPlansView: View {
         }
         .navigationTitle("Premium")
         .task { await refresh() }
+        .task {
+            for await result in Transaction.updates {
+                if case .verified(let transaction) = result, ids.contains(transaction.productID) {
+                    await refresh()
+                }
+            }
+        }
     }
     private func refresh() async {
         do {
