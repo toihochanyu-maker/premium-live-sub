@@ -1,0 +1,2 @@
+# Build 26 device failure
+User reports both floating subtitles and in-app translator freeze at 1:30 while speech continues. V5-derived baseline also fails. Do not assume PiP rendering or recent patches are the sole cause. Next diagnostic build must expose last audio packet, last recognition callback, last translation request/result, recognition restart count and errors, without logging transcript contents. Inspect speech recognition restart lifecycle and translation session separately. Require 15-minute continuous device test before further feature work.
