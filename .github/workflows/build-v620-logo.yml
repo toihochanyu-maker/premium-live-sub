@@ -86,7 +86,8 @@ jobs:
         run: python3 ../../patches/v620-lifecycle-diagnostics.py
       - name: Add StoreKit 2 subscriptions
         working-directory: upstream/ios
-        run: python3 ../../patches/v621-storekit.py\n      - name: Apply approved app icon only
+        run: python3 ../../patches/v621-storekit.py
+      - name: Apply approved app icon only
         working-directory: upstream/ios
         run: |
           python3 - <<'PY'
