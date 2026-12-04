@@ -1,0 +1,3 @@
+# V6.21 device regression
+User reports one-line captions look good but clip long sentences. After switching to two lines, captions stalled; returning to the app felt laggy and user closed it. Engine stall versus rendering overload remains unconfirmed.
+Use V6.20 as last user-tested 24-minute baseline. Do not promote V6.21. Next candidate: bounded width-aware caption paging, fixed layout, no animation, avoid recomputing on unrelated audio updates. Measure audio ingress, recognition and translation progress separately. Test switching line count during playback and 24/60-minute sessions. Do not claim complete text delivery when incoming rate exceeds reading rate.
