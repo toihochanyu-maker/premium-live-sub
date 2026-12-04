@@ -2,7 +2,7 @@ name: Audio patch checks
 on:
   push:
     branches: [dev/v2-skills]
-    paths: ['patches/**', 'tests/test_audio_patches.py', '.github/workflows/audio-patch-tests.yml']
+    paths: ['patches/**', 'tests/**', '.github/workflows/audio-patch-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,4 +12,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/test_audio_patches.py -v
+      - run: python3 -m unittest discover -s tests -p 'test_audio*.py' -v
