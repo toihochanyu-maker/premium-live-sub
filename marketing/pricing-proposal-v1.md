@@ -22,10 +22,10 @@ Proposed non-renewing top-ups:
 | 1,000 minutes | 299,000 VND |
 | 10,000 minutes | 2,490,000 VND |
 
-Suggested free tier for launch testing: 60 minutes per month. This is a proposal, not an implemented entitlement.
+Agreed free tier target: 20 minutes per month, plus a one-time 10-minute welcome bonus for the first month. This is a product decision, not yet implemented as an entitlement.
 
 Important implementation gates:
-1. Add reliable audio-duration metering and monthly quota enforcement before advertising minute allowances.
+1. Add reliable audio-duration metering and monthly quota enforcement for Free (20 min/month + 10-minute first-month welcome bonus) and paid plans before advertising minute allowances.
 2. Implement consumable top-up balance and transaction reconciliation before selling minute packs.
 3. Create matching App Store Connect product IDs and localized metadata; prices are configured in App Store Connect, not hard-coded in the app.
 4. Test StoreKit purchase, renewal, expiry, refund/revocation, restore, family/device behavior, and offline states.
