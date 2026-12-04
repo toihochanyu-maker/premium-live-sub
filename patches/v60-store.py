@@ -11,12 +11,13 @@ struct PremiumPlansView: View {
     private let ids = ["com.premiumlivesub.plus.monthly", "com.premiumlivesub.ai.monthly"]
     @State private var products: [Product] = []
     @State private var active = false
+    @State private var activeIDs: Set<String> = []
     @State private var status = "Checking availability"
     var body: some View {
         Form {
             Section("Premium preview") {
                 Text("Purchases are disabled in this preview.")
-                Text(active ? "Verified subscription found" : "Free access")
+                Text(activeIDs.contains(ids[1]) ? "AI Premium" : activeIDs.contains(ids[0]) ? "Plus" : "Free access")
                 ForEach(products, id: \\.id) { product in
                     HStack {
                         Text(product.displayName)
@@ -37,12 +38,15 @@ struct PremiumPlansView: View {
             status = products.isEmpty ? "Plans not configured yet" : "Plans available for preview"
         } catch { status = error.localizedDescription }
         var found = false
+        var verifiedIDs: Set<String> = []
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result,
                ids.contains(transaction.productID), transaction.revocationDate == nil {
                 found = true
+                verifiedIDs.insert(transaction.productID)
             }
         }
+        activeIDs = verifiedIDs
         active = found
     }
 }
