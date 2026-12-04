@@ -1,0 +1,9 @@
+default_platform(:ios)
+platform :ios do
+  desc "Prepare and validate draft store metadata locally; never uploads"
+  lane :prepare_store do
+    root = File.expand_path("../..", __dir__)
+    sh("python3", File.join(root, "marketing/prepare_metadata.py"), "--check")
+    sh("python3", File.join(root, "marketing/prepare_metadata.py"), "--output", File.join(root, "release/fastlane/metadata"))
+  end
+end
