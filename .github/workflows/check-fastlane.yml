@@ -1,0 +1,31 @@
+name: Check offline Fastlane lane
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/v2-skills]
+    paths:
+      - 'marketing/fastlane/**'
+      - '.github/workflows/check-fastlane.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: '1'
+      FASTLANE_OPT_OUT_USAGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: gem install fastlane -v 2.228.0 --no-document
+      - run: fastlane ios prepare_store
+        working-directory: marketing
+      - run: test -s release/fastlane/metadata/vi/name.txt && test -s release/fastlane/metadata/en-US/name.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fastlane-validated-metadata
+          path: release/fastlane/metadata/
+          if-no-files-found: error
