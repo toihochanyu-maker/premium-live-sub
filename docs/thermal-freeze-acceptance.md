@@ -1,0 +1,2 @@
+# Device acceptance failure
+User reports repeated translation freeze at minutes 3–4 and increased device heat after V6.15 handoff. Exact installed build not independently verified. Prioritize bounded processing, thermalState, memory and independent audio/ASR/translation progress diagnostics. Do not claim thermal causation without measurements. Stop repeated blind device tests; require diagnostic evidence before next release.
