@@ -1,0 +1,15 @@
+name: Audio patch checks
+on:
+  push:
+    branches: [dev/v2-skills]
+    paths: ['patches/**', 'tests/test_audio_patches.py', '.github/workflows/audio-patch-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_audio_patches.py -v
