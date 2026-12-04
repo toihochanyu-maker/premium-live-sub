@@ -1,4 +1,4 @@
-name: Build Premium Live Sub V6.21 ASR IPA
+name: Build Premium Live Sub V6.21.1 ASR IPA
 on:
   push:
     branches: [dev/v2-skills]
@@ -55,7 +55,7 @@ jobs:
         working-directory: upstream/ios
         run: |
           python3 ../../patches/v614-asr-rotation.py
-          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.13", "1.5.21").replace("VERSION: \"26\"", "VERSION: \"34\"").replace("CFBundleVersion: \"26\"", "CFBundleVersion: \"34\""))'
+          python3 -c 'from pathlib import Path; p=Path("project.yml"); p.write_text(p.read_text().replace("1.5.13", "1.5.22").replace("VERSION: \"26\"", "VERSION: \"35\"").replace("CFBundleVersion: \"26\"", "CFBundleVersion: \"35\""))'
       - name: Apply transport recovery
         working-directory: upstream/ios
         run: python3 ../../patches/v615-transport.py
@@ -76,7 +76,18 @@ jobs:
         run: python3 ../../patches/v620-lifecycle-diagnostics.py
       - name: Apply caption window
         working-directory: upstream/ios
-        run: python3 ../../patches/v621-caption-window.py
+        run: |
+          python3 ../../patches/v621-caption-window.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("LiveSub/PiP/SubtitleOverlayView.swift")
+          s = p.read_text()
+          old = 'return cues.suffix(subtitleLines > 1 ? 2 : 1).joined(separator: "\\n")'
+          assert old in s
+          s = s.replace(old, 'return cues.last ?? ""')
+          assert 'return cues.last ?? ""' in s
+          p.write_text(s)
+          PY
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
@@ -93,14 +104,14 @@ jobs:
           mkdir -p Payload
           cp -R upstream/ios/build/Build/Products/Release-iphoneos/LiveSub.app Payload/
           test -d Payload/LiveSub.app/PlugIns/LiveSubBroadcast.appex
-          zip -qry PremiumLiveSub-V6.21.ipa Payload
-          unzip -t PremiumLiveSub-V6.21.ipa
+          zip -qry PremiumLiveSub-V6.21.1.ipa Payload
+          unzip -t PremiumLiveSub-V6.21.1.ipa
           if [ -f upstream/LICENSE ]; then cp upstream/LICENSE LICENSE-upstream; else cp upstream/README.md LICENSE-upstream; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: PremiumLiveSub-V6.21-unsigned
+          name: PremiumLiveSub-V6.21.1-unsigned
           path: |
-            PremiumLiveSub-V6.21.ipa
+            PremiumLiveSub-V6.21.1.ipa
             upstream-sha.txt
             LICENSE-upstream
           if-no-files-found: error
