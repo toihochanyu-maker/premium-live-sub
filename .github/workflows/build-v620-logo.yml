@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0a521adfd525e980e879ffcffe78a633f9d2be49
+          ref: ${{ github.sha }}
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
