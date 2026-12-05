@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node --test commerce/commerce.test.mjs commerce/ledger.test.mjs commerce/entitlements.test.mjs commerce/d1-entitlements.test.mjs
+      - run: node --test commerce/commerce.test.mjs commerce/ledger.test.mjs commerce/entitlements.test.mjs commerce/d1-entitlements.test.mjs commerce/entitlement-api.test.mjs
