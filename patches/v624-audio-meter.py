@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 p=Path("LiveSub/Speech/SpeechRecognizer.swift")
 s=p.read_text()
 anchor="    private var shouldKeepRecognizing = false"
@@ -34,4 +35,6 @@ s=s.replace(anchor,anchor+'''
             catch { statusMessage = "Không lưu được thời lượng" }
         }
 ''',1)
+if os.environ.get('PREMIUM_QUOTA_QA') == '1':
+    s = s.replace('private let enforceUsageQuota = false', 'private let enforceUsageQuota = true', 1)
 p.write_text(s)
