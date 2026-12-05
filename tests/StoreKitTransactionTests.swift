@@ -92,6 +92,22 @@ final class StoreKitTransactionTests: XCTestCase {
         try await waitForEntitlement(id, expected: false)
     }
 
+    @MainActor func testExhaustionAndClockRollback() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storage = UsageLedgerStorage(url: dir.appendingPathComponent("usage.json"))
+        let meter = UsageMeter(storage: storage)
+        let ids = Set<String>()
+        XCTAssertTrue(try meter.charge(seconds: 1800, period: "2026-12", verifiedIDs: ids))
+        XCTAssertFalse(try meter.charge(seconds: 1, period: "2026-12", verifiedIDs: ids))
+        XCTAssertEqual(try meter.remaining(period: "2026-11", verifiedIDs: ids), 0)
+        XCTAssertEqual(try UsageMeter(storage: storage).remaining(period: "2026-12", verifiedIDs: ids), 0)
+        XCTAssertEqual(try meter.remaining(period: "2027-01", verifiedIDs: ids), 1200)
+        XCTAssertFalse(try meter.charge(seconds: .infinity, period: "2027-01", verifiedIDs: ids))
+        XCTAssertFalse(try meter.charge(seconds: -1, period: "2027-01", verifiedIDs: ids))
+        XCTAssertEqual(try meter.remaining(period: "2027-01", verifiedIDs: ids), 1200)
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
