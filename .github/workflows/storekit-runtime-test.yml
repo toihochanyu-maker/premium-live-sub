@@ -76,6 +76,20 @@ jobs:
                   print("Quota benchmark: 600 buffers, elapsed seconds:", Date().timeIntervalSince(start))
                   XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: []), 1788, accuracy: 0.001)
               }
+              func testBatchedQuotaFlushAndRestart() throws {
+                  let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("usage.json")
+                  defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+                  let storage = UsageLedgerStorage(url: url)
+                  let meter = UsageMeter(storage: storage, checkpointSeconds: 1)
+                  XCTAssertTrue(try meter.charge(seconds: 0.25, period: "2026-12", verifiedIDs: []))
+                  XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+                  XCTAssertTrue(try meter.charge(seconds: 0.75, period: "2026-12", verifiedIDs: []))
+                  XCTAssertEqual(try storage.load(period: "2026-12").usedSeconds, 1, accuracy: 0.001)
+                  XCTAssertTrue(try meter.charge(seconds: 0.25, period: "2026-12", verifiedIDs: []))
+                  try meter.flush()
+                  let restarted = UsageMeter(storage: storage)
+                  XCTAssertEqual(try restarted.remaining(period: "2026-12", verifiedIDs: []), 1798.75, accuracy: 0.001)
+              }
               func testProductionProductIDsMatchAllowance() {
                   XCTAssertEqual(Set(PremiumStore.productIDs).count, 6)
                   for id in PremiumStore.productIDs {
