@@ -400,3 +400,16 @@ anchor = 'Toggle("Center subtitles", isOn: $subtitleCentered)'
 assert s.count(anchor) == 1
 s = s.replace(anchor, anchor + '\n                    VStack(alignment: .leading) {\n                        Text("Độ đậm nền: \\(Int(backgroundOpacity * 100))%")\n                        Slider(value: $backgroundOpacity, in: 0...1, step: 0.05)\n                        Button("Xóa nền (0%)") { backgroundOpacity = 0 }\n                    }', 1)
 p.write_text(s)
+
+# Clear stale text immediately, even while a previous request is running.
+p = next(Path("LiveSub").rglob("PremiumTextTools.swift"))
+s = p.read_text()
+anchor = '.translationTask(config) { session in'
+assert s.count(anchor) == 1
+s = s.replace(anchor, '''.onChange(of: input) { _, value in
+            guard !imageMode else { return }
+            output = ""
+            if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { status = ""; pendingText = "" }
+        }
+        .translationTask(config) { session in''', 1)
+p.write_text(s)
