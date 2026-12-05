@@ -14,6 +14,8 @@ final class StoreKitTransactionTests: XCTestCase {
         XCTAssertEqual(products.map(\.id), [id])
         try session.buyProduct(productIdentifier: id)
         try await waitForEntitlement(id, expected: true)
+        try session.forceRenewalOfSubscription(productIdentifier: id)
+        try await waitForEntitlement(id, expected: true)
         try session.expireSubscription(productIdentifier: id)
         try await waitForEntitlement(id, expected: false)
     }
