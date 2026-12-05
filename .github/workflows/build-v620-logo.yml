@@ -150,6 +150,14 @@ jobs:
               report["bundled_manifests"].append({"file": str(p.relative_to(bundle)), "keys": sorted(data), "required_reasons": data.get("NSPrivacyAccessedAPITypes", [])})
           report["required_reason_review"] = "Verify each executable and extension separately against Apple documentation."
           pathlib.Path("privacy-audit.json").write_text(json.dumps(report, indent=2))
+          import os
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("## Privacy audit (static evidence only)\n\n")
+              f.write(f"- Source signals: {len(report['matches'])}\n- Bundled manifests: {len(report['bundled_manifests'])}\n")
+              for manifest in report["bundled_manifests"]:
+                  f.write(f"- Manifest: {manifest['file']}\n")
+              if not report["bundled_manifests"]:
+                  f.write("**Manual review required: no bundled privacy manifests found.**\n")
           PY
       - name: Package IPA
         run: |
