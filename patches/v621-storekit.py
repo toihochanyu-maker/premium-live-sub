@@ -34,7 +34,13 @@ final class PremiumStore: ObservableObject {
                 await self.handle(result)
             }
         }
-        Task { await refresh() }
+        Task {
+            await updateEntitlements()
+            for await result in Transaction.unfinished {
+                await handle(result)
+            }
+            await refresh()
+        }
     }
 
     deinit { updatesTask?.cancel() }
