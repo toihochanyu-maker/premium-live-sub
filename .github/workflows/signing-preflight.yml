@@ -1,6 +1,9 @@
 name: Apple signing preflight
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['.github/workflows/signing-preflight.yml']
 permissions:
   contents: read
 jobs:
