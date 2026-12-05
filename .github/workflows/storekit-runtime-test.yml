@@ -65,6 +65,17 @@ jobs:
                   XCTAssertFalse(store.activeProductIDs.contains(id))
                   XCTAssertFalse(store.hasPremium)
               }
+              func testQuotaAccountingPerformance() throws {
+                  let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("usage.json")
+                  defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+                  let meter = UsageMeter(storage: UsageLedgerStorage(url: url))
+                  let start = Date()
+                  for _ in 0..<600 {
+                      XCTAssertTrue(try meter.charge(seconds: 0.02, period: "2026-12", verifiedIDs: []))
+                  }
+                  print("Quota benchmark: 600 buffers, elapsed seconds:", Date().timeIntervalSince(start))
+                  XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: []), 1788, accuracy: 0.001)
+              }
               func testProductionProductIDsMatchAllowance() {
                   XCTAssertEqual(Set(PremiumStore.productIDs).count, 6)
                   for id in PremiumStore.productIDs {
