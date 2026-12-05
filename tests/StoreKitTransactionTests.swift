@@ -131,6 +131,39 @@ final class StoreKitTransactionTests: XCTestCase {
         XCTAssertEqual(try UsageMeter(storage: storage).remaining(period: "2026-12", verifiedIDs: []), 1799)
     }
 
+    @MainActor func testBillingGracePeriod() async throws {
+        let session = try SKTestSession(configurationFileNamed: "PremiumProducts")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.resetToDefaultState(); session.clearTransactions() }
+        let id = "com.premiumlivesub.basic.monthly"
+        try session.buyProduct(productIdentifier: id)
+        try await waitForEntitlement(id, expected: true)
+        session.billingGracePeriodIsEnabled = true
+        session.shouldEnterBillingRetryOnRenewal = true
+        try session.forceRenewalOfSubscription(productIdentifier: id)
+        let products = try await Product.products(for: [id])
+        let product = try XCTUnwrap(products.first)
+        let subscription = try XCTUnwrap(product.subscription)
+        for _ in 0..<60 {
+            let statuses = try await subscription.status
+            if statuses.contains(where: { $0.state == .inGracePeriod }) {
+                var entitled = false
+                for await result in Transaction.currentEntitlements {
+                    if case .verified(let tx) = result, tx.productID == id,
+                       tx.revocationDate == nil, !tx.isUpgraded {
+                        entitled = true
+                    }
+                }
+                XCTAssertTrue(entitled)
+                return
+            }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTFail("Expected billing grace period")
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
