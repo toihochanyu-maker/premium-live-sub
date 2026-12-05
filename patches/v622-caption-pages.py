@@ -17,6 +17,7 @@ private struct CaptionPages: View {
     let count: Int
     @State private var pages: [String] = []
     @State private var index = 0
+    @State private var displayedValue = ""
     @State private var pending: String? = nil
     private var layoutKey: String { "\\(width.rounded())|\\(size)|\\(count)" }
     private func load(_ value: String) {
@@ -36,6 +37,7 @@ private struct CaptionPages: View {
             lines[$0..<min($0 + count, lines.count)].joined(separator: "\\n")
         }
         index = 0
+        displayedValue = value
     }
     var body: some View {
         Text(verbatim: pages.indices.contains(index) ? pages[index] : "")
@@ -52,7 +54,11 @@ private struct CaptionPages: View {
                 load(text)
                 while !Task.isCancelled {
                     do { try await Task.sleep(for: .milliseconds(1800)) } catch { return }
-                    if let next = pending { pending = nil; load(next) }
+                    if let next = pending {
+                        pending = nil
+                        if next != displayedValue { load(next) }
+                        else if index + 1 < pages.count { index += 1 }
+                    }
                     else if index + 1 < pages.count { index += 1 }
                 }
             }
