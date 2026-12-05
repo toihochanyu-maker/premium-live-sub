@@ -1,0 +1,39 @@
+name: Quota core tests
+on:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['patches/v623-quota-core.py', '.github/workflows/quota-core-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quota:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and test Swift ledger
+        run: |
+          mkdir -p LiveSub/Views
+          python3 patches/v623-quota-core.py
+          cat > main.swift <<'SWIFT'
+          import Foundation
+          var ledger = UsageLedger(period: "2026-12")
+          precondition(ledger.freeMinutes == 30)
+          precondition(ledger.consume(seconds: 1799, limitMinutes: 30))
+          precondition(!ledger.consume(seconds: 2, limitMinutes: 30))
+          precondition(ledger.consume(seconds: 1, limitMinutes: 30))
+          precondition(ledger.remaining(limitMinutes: 30) == 0)
+          precondition(!ledger.consume(seconds: -1, limitMinutes: 30))
+          precondition(!ledger.consume(seconds: .nan, limitMinutes: 30))
+          let encoded = try JSONEncoder().encode(ledger)
+          ledger = try JSONDecoder().decode(UsageLedger.self, from: encoded)
+          precondition(ledger.usedSeconds == 1800)
+          ledger.rollover(to: "2026-11")
+          precondition(ledger.usedSeconds == 1800)
+          ledger.rollover(to: "2027-01")
+          precondition(ledger.usedSeconds == 0)
+          precondition(ledger.freeMinutes == 20)
+          print("Quota boundary checks passed")
+          SWIFT
+          swiftc LiveSub/Views/UsageLedger.swift main.swift -o quota-test
+          ./quota-test
