@@ -46,7 +46,15 @@ jobs:
               fatalError("Corrupt ledger must not reset quota")
           } catch {}
           try FileManager.default.removeItem(at: url.deletingLastPathComponent())
-          print("Quota boundary and storage checks passed")
+          for suffix in ["monthly", "yearly"] {
+              precondition(SubscriptionAllowance.minutes(for: "com.premiumlivesub.basic." + suffix) == 400)
+              precondition(SubscriptionAllowance.minutes(for: "com.premiumlivesub.pro." + suffix) == 1200)
+              precondition(SubscriptionAllowance.minutes(for: "com.premiumlivesub.max." + suffix) == 3000)
+          }
+          precondition(SubscriptionAllowance.effectiveLimit(verifiedIDs: [], freeMinutes: 20) == 20)
+          precondition(SubscriptionAllowance.effectiveLimit(verifiedIDs: ["unknown"], freeMinutes: 20) == 20)
+          precondition(SubscriptionAllowance.effectiveLimit(verifiedIDs: ["com.premiumlivesub.basic.monthly", "com.premiumlivesub.max.yearly"], freeMinutes: 20) == 3000)
+          print("Quota, storage and subscription mapping checks passed")
           SWIFT
           swiftc LiveSub/Views/UsageLedger.swift main.swift -o quota-test
           ./quota-test
