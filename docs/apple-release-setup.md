@@ -15,3 +15,6 @@ Reference: https://github.com/Apple-Actions/Example-iOS/blob/main/.github/workfl
 6. Upload signed build to App Store Connect. TestFlight group distribution is optional; direct App Review is preferred. Do not automatically submit beta review or publish.
 
 References: https://github.com/Apple-Actions/download-provisioning-profiles and https://github.com/Apple-Actions/upload-testflight-build/blob/main/README.md . The latter defaults to TestFlight metadata processing; do not enable groups or invent export compliance answers. Actual signing/upload remains blocked until credentials and membership are available.
+
+## Reusable bootstrap option
+Apple-Actions/download-provisioning-profiles provides scripts/setup.sh and scripts/generate-export-options.sh. Review the pinned upstream script before execution. Supply both app and extension bundle IDs and names, confirm required capabilities, and generate ExportOptions.plist mapping both profiles. Run only after enrollment and explicit credential setup; never commit .p8 or .p12 files. The download action alone does not create profiles. Reference: https://github.com/Apple-Actions/download-provisioning-profiles
