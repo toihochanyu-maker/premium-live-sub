@@ -162,6 +162,24 @@ jobs:
               if t != s: p.write_text(t)
           assert "PRODUCT_BUNDLE_IDENTIFIER: com.premiumlivesub.app" in Path("project.yml").read_text()
           PY
+      - name: Declare verified app-local preferences
+        working-directory: upstream/ios
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          p = Path("LiveSub/Resources/PrivacyInfo.xcprivacy")
+          p.parent.mkdir(parents=True, exist_ok=True)
+          data = plistlib.loads(p.read_bytes()) if p.exists() else {}
+          entries = data.setdefault("NSPrivacyAccessedAPITypes", [])
+          category = "NSPrivacyAccessedAPICategoryUserDefaults"
+          entry = next((e for e in entries if e["NSPrivacyAccessedAPIType"] == category), None)
+          if entry is None:
+              entries.append({"NSPrivacyAccessedAPIType": category, "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]})
+          elif "CA92.1" not in entry["NSPrivacyAccessedAPITypeReasons"]:
+              entry["NSPrivacyAccessedAPITypeReasons"].append("CA92.1")
+          p.write_bytes(plistlib.dumps(data))
+          PY
       - name: Generate project
         working-directory: upstream/ios
         run: |
