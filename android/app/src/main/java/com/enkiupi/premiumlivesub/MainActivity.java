@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
  handler.postDelayed(()->{
  if(translator!=null)translator.close();
  final com.google.mlkit.nl.translate.Translator client=com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage(from).setTargetLanguage(to).build());translator=client;
- result.setText("Đang chuẩn bị dịch…");client.downloadModelIfNeeded().addOnSuccessListener(v->{if(id!=generation)return;client.translate(value).addOnSuccessListener(t->{if(id==generation)result.setText(t);}).addOnFailureListener(e->{if(id==generation)result.setText("Không dịch được");});}).addOnFailureListener(e->{if(id==generation)result.setText("Không tải được mô hình dịch");});},500);
+ result.setText("Đang chuẩn bị dịch…");client.downloadModelIfNeeded().addOnSuccessListener(v->{if(id!=generation)return;client.translate(value).addOnSuccessListener(t->{if(id==generation){result.setText(t);if(overlay!=null)overlay.setText(from.toUpperCase(java.util.Locale.ROOT)+" → "+to.toUpperCase(java.util.Locale.ROOT)+"\n"+t);}}).addOnFailureListener(e->{if(id==generation)result.setText("Không dịch được");});}).addOnFailureListener(e->{if(id==generation)result.setText("Không tải được mô hình dịch");});},500);
  };
  AdapterView.OnItemSelectedListener listener=new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int pos,long id){schedule.run();}public void onNothingSelected(AdapterView<?> p){}};
  source.setOnItemSelectedListener(listener);target.setOnItemSelectedListener(listener);
