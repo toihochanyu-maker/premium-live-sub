@@ -11,12 +11,12 @@ import StoreKit
 @MainActor
 final class PremiumStore: ObservableObject {
     static let productIDs = [
-        "com.martinfournier.livesub.basic.monthly",
-        "com.martinfournier.livesub.basic.yearly",
-        "com.martinfournier.livesub.pro.monthly",
-        "com.martinfournier.livesub.pro.yearly",
-        "com.martinfournier.livesub.max.monthly",
-        "com.martinfournier.livesub.max.yearly"
+        "com.premiumlivesub.basic.monthly",
+        "com.premiumlivesub.basic.yearly",
+        "com.premiumlivesub.pro.monthly",
+        "com.premiumlivesub.pro.yearly",
+        "com.premiumlivesub.max.monthly",
+        "com.premiumlivesub.max.yearly"
     ]
 
     @Published private(set) var products: [Product] = []
@@ -57,7 +57,6 @@ final class PremiumStore: ObservableObject {
             switch try await product.purchase() {
             case .success(let result):
                 await handle(result)
-                message = "Purchase verified."
             case .pending:
                 message = "Purchase is pending App Store approval."
             case .userCancelled:
@@ -87,8 +86,9 @@ final class PremiumStore: ObservableObject {
             message = "The App Store could not verify this transaction."
             return
         }
-        await transaction.finish()
+        guard Self.productIDs.contains(transaction.productID) else { return }
         await updateEntitlements()
+        message = "Purchase verified; minute delivery is not enabled in this preview."
     }
 
     private func updateEntitlements() async {
@@ -97,6 +97,7 @@ final class PremiumStore: ObservableObject {
             guard case .verified(let transaction) = result,
                   Self.productIDs.contains(transaction.productID),
                   transaction.revocationDate == nil,
+                  !transaction.isUpgraded,
                   (transaction.expirationDate == nil || transaction.expirationDate! > Date())
             else { continue }
             active.insert(transaction.productID)
@@ -146,7 +147,7 @@ struct PremiumPlansView: View {
                                 Task { await store.purchase(product) }
                             }
                             .buttonStyle(.borderedProminent)
-                            .disabled(store.isBusy || store.activeProductIDs.contains(product.id))
+                            .disabled(true)
                         }
                     }
                     }
