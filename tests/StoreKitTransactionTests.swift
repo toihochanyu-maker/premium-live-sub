@@ -117,6 +117,20 @@ final class StoreKitTransactionTests: XCTestCase {
         XCTAssertEqual(try UsageMeter(storage: storage).remaining(period: "2026-12", verifiedIDs: []), 1799.75, accuracy: 0.0001)
     }
 
+    @MainActor func testFailedWriteDoesNotConsumeQuota() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storage = UsageLedgerStorage(url: dir.appendingPathComponent("usage.json"))
+        let meter = UsageMeter(storage: storage)
+        XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: []), 1800)
+        try Data([0]).write(to: dir)
+        XCTAssertThrowsError(try meter.charge(seconds: 1, period: "2026-12", verifiedIDs: []))
+        XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: []), 1800)
+        try FileManager.default.removeItem(at: dir)
+        XCTAssertTrue(try meter.charge(seconds: 1, period: "2026-12", verifiedIDs: []))
+        XCTAssertEqual(try UsageMeter(storage: storage).remaining(period: "2026-12", verifiedIDs: []), 1799)
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
