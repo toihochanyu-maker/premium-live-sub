@@ -19,6 +19,8 @@ final class PremiumStore: ObservableObject {
         "com.premiumlivesub.max.yearly"
     ]
 
+    static let shared = PremiumStore()
+
     @Published private(set) var products: [Product] = []
     @Published private(set) var activeProductIDs: Set<String> = []
     @Published var message = "Loading plans…"
@@ -26,9 +28,10 @@ final class PremiumStore: ObservableObject {
     private var updatesTask: Task<Void, Never>?
 
     init() {
-        updatesTask = Task {
+        updatesTask = Task { [weak self] in
             for await result in Transaction.updates {
-                await handle(result)
+                guard let self else { return }
+                await self.handle(result)
             }
         }
         Task { await refresh() }
@@ -114,7 +117,7 @@ view = r'''import SwiftUI
 import StoreKit
 
 struct PremiumPlansView: View {
-    @StateObject private var store = PremiumStore()
+    @ObservedObject private var store = PremiumStore.shared
 
     var body: some View {
         Form {
@@ -136,6 +139,7 @@ struct PremiumPlansView: View {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(product.displayName).font(.headline)
+                                Text(name == "Basic" ? "400 phút/tháng" : name == "Pro" ? "1.200 phút/tháng" : "3.000 phút/tháng").font(.caption)
                                 Text(product.description)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -177,5 +181,5 @@ p = Path("LiveSub/Views/ContentView.swift")
 s = p.read_text()
 marker = "                actionsSection"
 assert marker in s
-s = s.replace(marker, marker + '\n                NavigationLink("Premium plans") { PremiumPlansView() }', 1)
+s = s.replace(marker, marker + '\n                NavigationLink("Gói Premium") { PremiumPlansView() }', 1)
 p.write_text(s)
