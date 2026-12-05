@@ -2,3 +2,5 @@ plugins { id 'com.android.application' version '8.7.3' }
 android { namespace 'com.enkiupi.premiumlivesub'; compileSdk 35; defaultConfig { applicationId 'com.enkiupi.premiumlivesub'; minSdk 29; targetSdk 35; versionCode 1; versionName '0.1-overlay' } }
 
 dependencies { implementation 'com.google.mlkit:translate:17.0.3' }
+
+dependencies { implementation 'com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5' }
