@@ -27,3 +27,10 @@ Start with organic TikTok, Reels, Shorts and relevant language-learning groups w
 After release measure product-page views, installs, first successful session, paid conversion; test one creative variable at a time.
 Tools to evaluate: https://github.com/fastlane/fastlane (metadata and screenshots), https://github.com/Remotion-dev/remotion (video templates; verify commercial license).
 Gate: quota integration, StoreKit sandbox, signing, privacy disclosures, App Store approval. No claims of unlimited usage, perfect accuracy or unverified platform compatibility.
+
+## Owner-approved primary positioning
+Audience: language learners who discover newly uploaded foreign-language videos or web content before Vietnamese subtitles exist.
+Primary Vietnamese slogan: Không chờ Vietsub, xem hiểu ngay!
+Hook: Video vừa đăng, chưa có ai làm Vietsub?
+Show an actual recently uploaded or original demo video without captions, then enable Premium Live Sub and demonstrate live Vietnamese captions on iPhone. Use licensed footage and actual screen recordings. Do not imply zero latency, perfect translation, or universal website support. Prioritize Chinese learners, then Japanese, Korean and English learners after language-pair testing.
+30-second ad: 0–5s discover new video without Vietsub; 5–10s frustration; 10–18s enable app; 18–26s real live caption demonstration; 26–30s brand and release-appropriate CTA.
