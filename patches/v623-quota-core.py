@@ -25,4 +25,22 @@ struct UsageLedger: Codable {
         return true
     }
 }
+struct UsageLedgerStorage {
+    let url: URL
+    func load(period: String) throws -> UsageLedger {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            return UsageLedger(period: period)
+        }
+        var ledger = try JSONDecoder().decode(UsageLedger.self, from: Data(contentsOf: url))
+        guard ledger.usedSeconds.isFinite, ledger.usedSeconds >= 0 else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        ledger.rollover(to: period)
+        return ledger
+    }
+    func save(_ ledger: UsageLedger) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(ledger).write(to: url, options: .atomic)
+    }
+}
 ''')
