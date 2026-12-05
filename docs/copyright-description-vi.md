@@ -18,3 +18,6 @@ Phần phát triển thêm gồm các bản vá giao diện, điều hướng, c
 - Tờ khai chính thức, tình trạng công bố thực tế, chữ ký và giấy tờ theo thủ tục hiện hành.
 
 Thông tin cá nhân và giấy tờ định danh không lưu tại kho công khai. Tính năng thanh toán thật và giới hạn phút chưa được nghiệm thu; không mô tả là đã thương mại hóa.
+
+## Xác nhận hiện trạng thương mại ngày 05/12/2026
+Chủ dự án xác nhận ứng dụng hiện chỉ hiển thị giá gói Premium, chưa mở thanh toán thực tế. Ngày hoàn thành tác phẩm được chủ dự án xác nhận là 05/12/2026. Không mô tả giao dịch thanh toán là chức năng đã vận hành. Phạm vi hồ sơ giữ nguyên bản V6.20 đã nghiệm thu; không kích hoạt thanh toán hoặc sửa ứng dụng để phục vụ đăng ký.
