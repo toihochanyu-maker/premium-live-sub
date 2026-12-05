@@ -23,3 +23,6 @@ Ngày xác nhận: …
 Chữ ký: …
 
 Chỉ ký sau khi kiểm tra nội dung. Lưu bản đã điền ngoài kho mã nguồn. Không thay thế giấy tờ pháp lý bắt buộc theo thủ tục hiện hành.
+
+## Xác nhận của người dùng ngày 05/12/2026
+Người dùng xác nhận: cá nhân tôi đứng tên, không có đồng tác giả khác; chưa công bố; ChatGPT và OpenAI Codex là hai công cụ AI hỗ trợ phát triển. Thương hiệu đã chọn: Enkiupi. Tên tác phẩm: Premium Live Sub. Đây là xác nhận khai báo của người dùng, không phải chữ ký hoặc kết luận pháp lý về quyền đối với mã nguồn bên thứ ba. Ngày hoàn thành, mô tả đóng góp sáng tạo của con người, chứng cứ giấy phép và chữ ký vẫn cần hoàn thiện. Không thay đổi sản phẩm đã nghiệm thu.
