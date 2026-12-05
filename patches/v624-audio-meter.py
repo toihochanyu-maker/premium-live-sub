@@ -6,16 +6,12 @@ assert anchor in s
 s=s.replace(anchor,anchor+'''
     // Preview only: enable enforcement after physical-device acceptance.
     private let enforceUsageQuota = false
-    private var pendingUsageSeconds = 0.0
     private func admitAudio(_ buffer: AVAudioPCMBuffer) -> Bool {
         guard enforceUsageQuota else { return true }
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate
         guard seconds.isFinite, seconds > 0 else { return false }
-        pendingUsageSeconds += seconds
-        guard pendingUsageSeconds >= 1 else { return true }
         do {
-            let allowed = try UsageMeter.shared.charge(seconds: pendingUsageSeconds, period: UsageMeter.currentPeriod(), verifiedIDs: PremiumStore.shared.activeProductIDs)
-            pendingUsageSeconds = 0
+            let allowed = try UsageMeter.shared.charge(seconds: seconds, period: UsageMeter.currentPeriod(), verifiedIDs: PremiumStore.shared.activeProductIDs)
             if !allowed { statusMessage = "Đã hết phút sử dụng" }
             return allowed
         } catch {
