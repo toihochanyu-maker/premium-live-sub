@@ -14,7 +14,18 @@ final class StoreKitTransactionTests: XCTestCase {
         XCTAssertEqual(products.map(\.id), [id])
         try session.buyProduct(productIdentifier: id)
         try await waitForEntitlement(id, expected: true)
+        let beforeRenewal = Set(session.allTransactions().filter { $0.productIdentifier == id }.map(\.identifier))
+        XCTAssertFalse(beforeRenewal.isEmpty)
         try session.forceRenewalOfSubscription(productIdentifier: id)
+        var newTransaction = false
+        for _ in 0..<60 {
+            if session.allTransactions().contains(where: { $0.productIdentifier == id && !beforeRenewal.contains($0.identifier) }) {
+                newTransaction = true
+                break
+            }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTAssertTrue(newTransaction, "Renewal must create a distinct transaction")
         try await waitForEntitlement(id, expected: true)
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }
