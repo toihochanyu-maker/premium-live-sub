@@ -92,7 +92,11 @@ final class PremiumStore: ObservableObject {
         }
         guard Self.productIDs.contains(transaction.productID) else { return }
         await updateEntitlements()
-        message = "Purchase verified; minute delivery is not enabled in this preview."
+        // Acknowledge only verified, recognized transactions after refreshing access.
+        await transaction.finish()
+        message = activeProductIDs.contains(transaction.productID)
+            ? "Đã xác minh gói Premium."
+            : "Giao dịch đã cập nhật; gói không còn hiệu lực."
     }
 
     func updateEntitlements() async {
