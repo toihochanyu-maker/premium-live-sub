@@ -49,6 +49,22 @@ jobs:
                   XCTAssertFalse(store.activeProductIDs.contains(id))
                   XCTAssertFalse(store.hasPremium)
               }
+              func testProductionEntitlementRemovedAfterRefund() async throws {
+                  let session = try SKTestSession(configurationFileNamed: "PremiumProducts")
+                  session.disableDialogs = true
+                  session.clearTransactions()
+                  defer { session.clearTransactions() }
+                  let store = PremiumStore()
+                  let id = "com.premiumlivesub.pro.yearly"
+                  try session.buyProduct(productIdentifier: id)
+                  await store.updateEntitlements()
+                  XCTAssertTrue(store.activeProductIDs.contains(id))
+                  let transaction = try XCTUnwrap(session.allTransactions().first)
+                  try session.refundTransaction(identifier: transaction.identifier)
+                  await store.updateEntitlements()
+                  XCTAssertFalse(store.activeProductIDs.contains(id))
+                  XCTAssertFalse(store.hasPremium)
+              }
               func testProductionProductIDsMatchAllowance() {
                   XCTAssertEqual(Set(PremiumStore.productIDs).count, 6)
                   for id in PremiumStore.productIDs {
