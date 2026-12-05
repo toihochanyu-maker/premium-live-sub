@@ -1,0 +1,44 @@
+name: IP license inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['.github/workflows/ip-license-audit.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a46cd5cfc7a8849b11d4231fbae0ebfb81341d4
+          path: approved
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: martinfou/live-sub
+          ref: a0a1af0b124e852150c4e39864d8770e632b2e1d
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install scanner
+        run: pip install scancode-toolkit==32.5.0
+      - name: Inventory both source trees
+        run: |
+          mkdir -p reports
+          scancode --version > reports/scanner-version.txt
+          git -C approved rev-parse HEAD > reports/approved-sha.txt
+          git -C upstream rev-parse HEAD > reports/upstream-sha.txt
+          rm -rf approved/.git upstream/.git
+          scancode -clp --json-pp reports/approved.json approved
+          scancode -clp --json-pp reports/upstream.json upstream
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ip-license-inventory
+          path: reports/
+          retention-days: 90
