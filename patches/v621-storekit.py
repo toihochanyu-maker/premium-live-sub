@@ -253,6 +253,8 @@ s = s.replace(anchor, r'''    @State private var premiumTab = 0
     public var body: some View {
         ZStack {
             premiumLiveBody
+                .navigationViewStyle(.stack)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .opacity(premiumTab == 0 || premiumTab == 4 ? 1 : 0)
                 .allowsHitTesting(premiumTab == 0 || premiumTab == 4)
                 .accessibilityHidden(premiumTab != 0 && premiumTab != 4)
@@ -272,6 +274,8 @@ s = s.replace(anchor, r'''    @State private var premiumTab = 0
                 NavigationView { PremiumPlansView() }.navigationViewStyle(.stack)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             HStack(spacing: 0) {
                 premiumTabButton(0, "Live Sub", "captions.bubble")
@@ -280,7 +284,7 @@ s = s.replace(anchor, r'''    @State private var premiumTab = 0
                 premiumTabButton(3, "Premium", "crown")
                 premiumTabButton(4, "Cài đặt", "gearshape")
             }
-            .padding(.vertical, 9)
+            .padding(.vertical, 4)
             .background(.regularMaterial)
         }
         .tint(premiumTint)
@@ -311,4 +315,10 @@ s = s.replace(anchor, r'''    @State private var premiumTab = 0
     private var premiumLiveBody: some View {''', 1)
 s = s.replace('                if #available(iOS 18.0, *) { NavigationLink("Dịch văn bản và ảnh") { PremiumTextTools() } }\n', '', 1)
 s = s.replace('                NavigationLink("Gói Premium") { PremiumPlansView() }.task { await PremiumStore.shared.refresh() }\n', '', 1)
+p.write_text(s)
+
+# Compact live navigation title; preserve original settings and live hosts.
+s = p.read_text()
+s = s.replace('.navigationBarTitleDisplayMode(.large)', '.navigationBarTitleDisplayMode(.inline)')
+s = s.replace('.navigationTitle("Premium Live Sub")', '.navigationTitle("Premium Live Sub").navigationBarTitleDisplayMode(.inline)')
 p.write_text(s)
