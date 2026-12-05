@@ -23,7 +23,7 @@ final class PremiumStore: ObservableObject {
 
     @Published private(set) var products: [Product] = []
     @Published private(set) var activeProductIDs: Set<String> = []
-    @Published var message = "Loading plans…"
+    @Published var message = "Đang tải gói…"
     @Published var isBusy = false
     private var updatesTask: Task<Void, Never>?
 
@@ -50,8 +50,8 @@ final class PremiumStore: ObservableObject {
             products = try await Product.products(for: Self.productIDs)
                 .sorted { $0.id < $1.id }
             message = products.isEmpty
-                ? "Plans are being prepared. Please check again later."
-                : "Prices are provided by the App Store."
+                ? "Chưa có giá từ App Store."
+                : "Giá do App Store cung cấp."
         } catch {
             message = "Unable to load plans: \(error.localizedDescription)"
         }
@@ -150,7 +150,7 @@ struct PremiumPlansView: View {
             Section {
                 Text(store.allowanceLabel).font(.headline)
                 Text(store.remainingLabel).font(.subheadline)
-                Label(store.hasPremium ? "Premium is active" : "Choose a plan",
+                Label(store.hasPremium ? "Premium đang hoạt động" : "Chọn gói",
                       systemImage: store.hasPremium ? "checkmark.seal.fill" : "crown.fill")
                     .font(.headline)
                 Text("Gói tự động gia hạn theo tháng hoặc năm. Bạn có thể quản lý hoặc hủy trong tài khoản Apple. Giá và điều khoản thanh toán được Apple hiển thị trước khi xác nhận.")
@@ -161,7 +161,13 @@ struct PremiumPlansView: View {
             ForEach(["Basic", "Pro", "Max"], id: \.self) { name in
                 let planKey = name.lowercased()
                 let products = store.products.filter { $0.id.contains("." + planKey + ".") }
-                if !products.isEmpty {
+                if products.isEmpty {
+                    Section(name) {
+                        Text(name == "Basic" ? "400 phút/tháng" : name == "Pro" ? "1.200 phút/tháng" : "3.000 phút/tháng")
+                        Text(name == "Basic" ? "99.000 đ / tháng · 999.000 đ / năm" : name == "Pro" ? "249.000 đ / tháng · 2.490.000 đ / năm" : "499.000 đ / tháng · 4.990.000 đ / năm")
+                        Text("Giá xem trước tại Việt Nam — chưa mở thanh toán").font(.caption).foregroundStyle(.secondary)
+                    }
+                } else {
                     Section(name) {
                     ForEach(products, id: \.id) { product in
                         HStack(spacing: 12) {
