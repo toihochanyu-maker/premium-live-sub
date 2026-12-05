@@ -33,7 +33,20 @@ jobs:
           ledger.rollover(to: "2027-01")
           precondition(ledger.usedSeconds == 0)
           precondition(ledger.freeMinutes == 20)
-          print("Quota boundary checks passed")
+          let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("ledger.json")
+          let storage = UsageLedgerStorage(url: url)
+          var saved = try storage.load(period: "2027-01")
+          precondition(saved.consume(seconds: 123, limitMinutes: 30))
+          try storage.save(saved)
+          let restored = try storage.load(period: "2027-01")
+          precondition(restored.usedSeconds == 123)
+          try Data("invalid".utf8).write(to: url)
+          do {
+              _ = try storage.load(period: "2027-01")
+              fatalError("Corrupt ledger must not reset quota")
+          } catch {}
+          try FileManager.default.removeItem(at: url.deletingLastPathComponent())
+          print("Quota boundary and storage checks passed")
           SWIFT
           swiftc LiveSub/Views/UsageLedger.swift main.swift -o quota-test
           ./quota-test
