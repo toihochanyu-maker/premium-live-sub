@@ -19,16 +19,29 @@ public class MainActivity extends Activity {
  Button start=new Button(this); start.setText("Hiện phụ đề thử nghiệm"); root.addView(start);
  start.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));return;} showOverlay();});
  SeekBar slider=new SeekBar(this); slider.setMax(100); root.addView(slider); slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){} public void onProgressChanged(SeekBar s,int p,boolean u){opacity=p; if(overlay!=null)overlay.setBackgroundColor(Color.argb(p*255/100,0,0,0));}});
- Button stop=new Button(this);stop.setText("Tắt phụ đề");root.addView(stop);stop.setOnClickListener(v->removeOverlay());EditText input=new EditText(this);input.setHint("Nhập tiếng Trung");root.addView(input);
+ Button stop=new Button(this);stop.setText("Tắt phụ đề");root.addView(stop);stop.setOnClickListener(v->removeOverlay());EditText input=new EditText(this);input.setHint("Nhập văn bản");root.addView(input);
  TextView result=new TextView(this);root.addView(result);
- translator=com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage("zh").setTargetLanguage("vi").build());
+ java.util.List<String> codes=new java.util.ArrayList<>(com.google.mlkit.nl.translate.TranslateLanguage.getAllLanguages());
+ codes.sort(java.util.Comparator.comparing(c->java.util.Locale.forLanguageTag(c).getDisplayLanguage()));
+ java.util.List<String> names=new java.util.ArrayList<>();for(String c:codes)names.add(java.util.Locale.forLanguageTag(c).getDisplayLanguage()+" ("+c+")");
+ Spinner source=new Spinner(this),target=new Spinner(this);
+ ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);
+ source.setAdapter(adapter);target.setAdapter(adapter);source.setSelection(codes.indexOf("zh"));target.setSelection(codes.indexOf("vi"));root.addView(source,root.indexOfChild(input));root.addView(target,root.indexOfChild(input));
+ Runnable schedule=()->{
+ final int id=++generation; final String value=input.getText().toString();result.setText("");handler.removeCallbacksAndMessages(null);
+ if(value.trim().isEmpty())return;
+ String from=codes.get(source.getSelectedItemPosition()),to=codes.get(target.getSelectedItemPosition());
+ if(from.equals(to)){result.setText(value);return;}
+ handler.postDelayed(()->{
+ if(translator!=null)translator.close();
+ final com.google.mlkit.nl.translate.Translator client=com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage(from).setTargetLanguage(to).build());translator=client;
+ result.setText("Đang chuẩn bị dịch…");client.downloadModelIfNeeded().addOnSuccessListener(v->{if(id!=generation)return;client.translate(value).addOnSuccessListener(t->{if(id==generation)result.setText(t);}).addOnFailureListener(e->{if(id==generation)result.setText("Không dịch được");});}).addOnFailureListener(e->{if(id==generation)result.setText("Không tải được mô hình dịch");});},500);
+ };
+ AdapterView.OnItemSelectedListener listener=new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int pos,long id){schedule.run();}public void onNothingSelected(AdapterView<?> p){}};
+ source.setOnItemSelectedListener(listener);target.setOnItemSelectedListener(listener);
  input.addTextChangedListener(new android.text.TextWatcher(){
  public void beforeTextChanged(CharSequence s,int st,int c,int a){}
- public void onTextChanged(CharSequence s,int st,int before,int count){
- final int id=++generation; final String value=s.toString();result.setText("");handler.removeCallbacksAndMessages(null);
- if(value.trim().isEmpty())return;
- handler.postDelayed(()->{result.setText("Đang chuẩn bị dịch…");translator.downloadModelIfNeeded().addOnSuccessListener(v->{if(id!=generation)return;translator.translate(value).addOnSuccessListener(t->{if(id==generation)result.setText(t);}).addOnFailureListener(e->{if(id==generation)result.setText("Không dịch được");});}).addOnFailureListener(e->{if(id==generation)result.setText("Không tải được mô hình dịch");});},500);
- }
+ public void onTextChanged(CharSequence s,int st,int before,int count){schedule.run();}
  public void afterTextChanged(android.text.Editable e){}
  });setContentView(root);}
  void showOverlay(){if(overlay!=null)return; overlay=new TextView(this);overlay.setText("🇯🇵 JA → 🇻🇳 VI\nĐây là phụ đề mẫu, chưa dịch trực tiếp.");overlay.setTextColor(Color.WHITE);overlay.setTextSize(18);overlay.setShadowLayer(3,0,1,Color.BLACK);overlay.setPadding(16,8,16,8);overlay.setBackgroundColor(Color.argb(opacity*255/100,0,0,0));
