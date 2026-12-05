@@ -9,6 +9,7 @@ s=s.replace(anchor,anchor+'''
     private let enforceUsageQuota = false
     private func admitAudio(_ buffer: AVAudioPCMBuffer) -> Bool {
         guard enforceUsageQuota else { return true }
+        guard buffer.format.sampleRate.isFinite, buffer.format.sampleRate > 0, buffer.frameLength > 0 else { return false }
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate
         guard seconds.isFinite, seconds > 0 else { return false }
         do {
