@@ -256,15 +256,19 @@ s = s.replace(anchor, r'''    @State private var premiumTab = 0
                 .opacity(premiumTab == 0 || premiumTab == 4 ? 1 : 0)
                 .allowsHitTesting(premiumTab == 0 || premiumTab == 4)
                 .accessibilityHidden(premiumTab != 0 && premiumTab != 4)
-            if premiumTab == 1 || premiumTab == 2 {
+            ForEach([1, 2], id: \.self) { tab in
                 NavigationView {
                     if #available(iOS 18.0, *) {
-                        PremiumTextTools(imageMode: premiumTab == 2).id(premiumTab)
+                        PremiumTextTools(imageMode: tab == 2)
                     } else {
                         Text("Cần iOS 18 trở lên")
                     }
                 }.navigationViewStyle(.stack)
-            } else if premiumTab == 3 {
+                    .opacity(premiumTab == tab ? 1 : 0)
+                    .allowsHitTesting(premiumTab == tab)
+                    .accessibilityHidden(premiumTab != tab)
+            }
+            if premiumTab == 3 {
                 NavigationView { PremiumPlansView() }.navigationViewStyle(.stack)
             }
         }
@@ -292,7 +296,9 @@ s = s.replace(anchor, r'''    @State private var premiumTab = 0
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: symbol).font(.system(size: 21))
-                Text(title).font(.system(size: 10, weight: premiumTab == index ? .semibold : .regular))
+                Text(title).font(.caption2.weight(premiumTab == index ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(premiumTab == index ? premiumTint : Color.secondary)
             .frame(maxWidth: .infinity, minHeight: 44)
