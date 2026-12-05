@@ -164,6 +164,19 @@ final class StoreKitTransactionTests: XCTestCase {
         XCTFail("Expected billing grace period")
     }
 
+    @MainActor func testAnnualPlansUseMonthlyAllowance() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let meter = UsageMeter(storage: UsageLedgerStorage(url: dir.appendingPathComponent("usage.json")))
+        for (plan, minutes) in [("basic", 400), ("pro", 1200), ("max", 3000)] {
+            let annual: Set<String> = ["com.premiumlivesub.\(plan).yearly"]
+            let monthly: Set<String> = ["com.premiumlivesub.\(plan).monthly"]
+            XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: annual), Double(minutes * 60))
+            XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: monthly), Double(minutes * 60))
+            XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: annual.union(monthly)), Double(minutes * 60))
+        }
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
