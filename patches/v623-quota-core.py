@@ -39,7 +39,10 @@ struct UsageLedgerStorage {
         return ledger
     }
     func save(_ ledger: UsageLedger) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let directory = url.deletingLastPathComponent()
+        if !FileManager.default.fileExists(atPath: directory.path) {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
         try JSONEncoder().encode(ledger).write(to: url, options: .atomic)
     }
 }
@@ -91,6 +94,7 @@ final class UsageMeter {
         let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
         guard ledger.consume(seconds: seconds, limitMinutes: limit) else { return false }
         // Persist before acknowledging usage; a failed write must not mutate the cache.
+        // Avoid redundant directory creation on every buffer.
         try storage.save(ledger)
         cachedLedger = ledger
         dirtySeconds = 0
