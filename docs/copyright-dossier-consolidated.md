@@ -30,6 +30,9 @@ Thủ tục cấp mới: https://vpcp.dichvucong.gov.vn/p/home/dvc-tthc-thu-tuc-
 - Mục tác phẩm phái sinh: đối chiếu LiveSub; danh tính tác giả và chủ sở hữu gốc chưa xác minh, không suy diễn từ tên tài khoản GitHub.
 - Không ký cam đoan trước khi xác định phạm vi quyền và đóng góp thực tế. Không thay đổi ứng dụng.
 
+## Xác nhận ngày hoàn thành
+Chủ dự án xác nhận trực tiếp ngày hoàn thành tác phẩm Premium Live Sub là 05/12/2026. Sử dụng ngày này trong tờ khai; chữ ký chính thức vẫn cần thực hiện riêng. Không thay đổi sản phẩm.
+
 
 ---
 
@@ -131,6 +134,9 @@ Phần phát triển thêm gồm các bản vá giao diện, điều hướng, c
 
 Thông tin cá nhân và giấy tờ định danh không lưu tại kho công khai. Tính năng thanh toán thật và giới hạn phút chưa được nghiệm thu; không mô tả là đã thương mại hóa.
 
+## Xác nhận hiện trạng thương mại ngày 05/12/2026
+Chủ dự án xác nhận ứng dụng hiện chỉ hiển thị giá gói Premium, chưa mở thanh toán thực tế. Ngày hoàn thành tác phẩm được chủ dự án xác nhận là 05/12/2026. Không mô tả giao dịch thanh toán là chức năng đã vận hành. Phạm vi hồ sơ giữ nguyên bản V6.20 đã nghiệm thu; không kích hoạt thanh toán hoặc sửa ứng dụng để phục vụ đăng ký.
+
 
 ---
 
@@ -164,6 +170,9 @@ Chỉ ký sau khi kiểm tra nội dung. Lưu bản đã điền ngoài kho mã 
 
 ## Xác nhận của người dùng ngày 05/12/2026
 Người dùng xác nhận: cá nhân tôi đứng tên, không có đồng tác giả khác; chưa công bố; ChatGPT và OpenAI Codex là hai công cụ AI hỗ trợ phát triển. Thương hiệu đã chọn: Enkiupi. Tên tác phẩm: Premium Live Sub. Đây là xác nhận khai báo của người dùng, không phải chữ ký hoặc kết luận pháp lý về quyền đối với mã nguồn bên thứ ba. Ngày hoàn thành, mô tả đóng góp sáng tạo của con người, chứng cứ giấy phép và chữ ký vẫn cần hoàn thiện. Không thay đổi sản phẩm đã nghiệm thu.
+
+## Xác nhận ngày hoàn thành
+Chủ dự án xác nhận trực tiếp ngày hoàn thành tác phẩm Premium Live Sub là 05/12/2026. Sử dụng ngày này trong tờ khai; chữ ký chính thức vẫn cần thực hiện riêng. Không thay đổi sản phẩm.
 
 
 ---
