@@ -111,8 +111,8 @@ final class PremiumStore: ObservableObject {
             guard case .verified(let transaction) = result,
                   Self.productIDs.contains(transaction.productID),
                   transaction.revocationDate == nil,
-                  !transaction.isUpgraded,
-                  (transaction.expirationDate == nil || transaction.expirationDate! > Date())
+                  !transaction.isUpgraded
+            // currentEntitlements includes subscribed and billing grace-period access.
             else { continue }
             active.insert(transaction.productID)
         }
