@@ -45,7 +45,12 @@ jobs:
                   XCTAssertTrue(store.activeProductIDs.contains(id))
                   XCTAssertTrue(store.hasPremium)
                   try session.expireSubscription(productIdentifier: id)
-                  await store.updateEntitlements()
+                  // StoreKitTest changes can propagate asynchronously to currentEntitlements.
+                  for _ in 0..<40 {
+                      await store.updateEntitlements()
+                      if !store.activeProductIDs.contains(id) && !store.hasPremium { break }
+                      try await Task.sleep(nanoseconds: 250_000_000)
+                  }
                   XCTAssertFalse(store.activeProductIDs.contains(id))
                   XCTAssertFalse(store.hasPremium)
               }
