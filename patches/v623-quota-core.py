@@ -56,4 +56,16 @@ enum SubscriptionAllowance {
         verifiedIDs.compactMap { minutes(for: $0) }.max() ?? freeMinutes
     }
 }
+@MainActor
+final class UsageMeter {
+    private let storage: UsageLedgerStorage
+    init(storage: UsageLedgerStorage) { self.storage = storage }
+    func charge(seconds: Double, period: String, verifiedIDs: Set<String>) throws -> Bool {
+        var ledger = try storage.load(period: period)
+        let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
+        guard ledger.consume(seconds: seconds, limitMinutes: limit) else { return false }
+        try storage.save(ledger)
+        return true
+    }
+}
 ''')
