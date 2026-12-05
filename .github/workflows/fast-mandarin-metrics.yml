@@ -1,0 +1,14 @@
+name: Fast Mandarin metrics
+on:
+  push:
+    branches: [experiment/v620-fast-mandarin]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify metrics evaluator
+        run: python3 scripts/fast_mandarin_metrics.py --self-test
