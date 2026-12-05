@@ -94,7 +94,7 @@ final class PremiumStore: ObservableObject {
         message = "Purchase verified; minute delivery is not enabled in this preview."
     }
 
-    private func updateEntitlements() async {
+    func updateEntitlements() async {
         var active = Set<String>()
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
@@ -124,6 +124,7 @@ import StoreKit
 
 struct PremiumPlansView: View {
     @ObservedObject private var store = PremiumStore.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Form {
@@ -179,6 +180,9 @@ struct PremiumPlansView: View {
         }
         .navigationTitle("Premium plans")
         .task { await store.refresh() }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { Task { await store.updateEntitlements() } }
+        }
     }
 }
 '''
