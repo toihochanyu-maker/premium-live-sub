@@ -60,9 +60,9 @@ replace('.lineLimit(min(4, max(1, subtitleLines)))', '.lineLimit(min(4, max(1, s
 replace('        .background(Color.clear)', '''        .background(Color.clear)
         .clipped()
         .onAppear { resetCaptions() }
-        .onChange(of: primaryText) { _, next in updateCaption(next) }
-        .onChange(of: captionContext) { _, _ in resetCaptions() }
-        .onChange(of: speechRecognizer.isRecognizing) { _, active in
+        .onChange(of: primaryText) { next in updateCaption(next) }
+        .onChange(of: captionContext) { _ in resetCaptions() }
+        .onChange(of: speechRecognizer.isRecognizing) { active in
             if !active { resetCaptions() }
         }''')
 p.write_text(s)
