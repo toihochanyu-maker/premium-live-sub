@@ -322,3 +322,10 @@ s = p.read_text()
 s = s.replace('.navigationBarTitleDisplayMode(.large)', '.navigationBarTitleDisplayMode(.inline)')
 s = s.replace('.navigationTitle("Premium Live Sub")', '.navigationTitle("Premium Live Sub").navigationBarTitleDisplayMode(.inline)')
 p.write_text(s)
+
+# Vietnamese presentation labels only; never rewrite recognition or translation data.
+s = p.read_text()
+for old, new in [("I'm hearing", "Ngôn ngữ nguồn"), ("Subtitles in", "Ngôn ngữ dịch"), ("Swap languages", "Đảo ngôn ngữ"), ("Languages", "Ngôn ngữ"), ("LANGUAGES", "NGÔN NGỮ"), ("Ready", "Sẵn sàng")]:
+    for prefix in ("Text(", "Label(", "Picker(", "Section(", "Button(", "Toggle("):
+        s = s.replace(prefix + '"' + old + '"', prefix + '"' + new + '"')
+p.write_text(s)
