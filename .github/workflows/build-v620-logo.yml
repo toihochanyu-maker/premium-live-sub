@@ -210,6 +210,22 @@ jobs:
               if not report["bundled_manifests"]:
                   f.write("**Manual review required: no bundled privacy manifests found.**\n")
           PY
+      - name: Report packaged app identity
+        run: |
+          python3 - <<'PY'
+          import plistlib, pathlib, json, os
+          root = pathlib.Path("upstream/ios/build/Build/Products/Release-iphoneos/LiveSub.app")
+          paths = [root / "Info.plist", *sorted(root.glob("PlugIns/*.appex/Info.plist"))]
+          identities = []
+          for p in paths:
+              with p.open("rb") as f: d = plistlib.load(f)
+              identities.append({"path": str(p.relative_to(root)), "bundle_id": d["CFBundleIdentifier"], "version": d.get("CFBundleShortVersionString"), "build": d.get("CFBundleVersion")})
+          pathlib.Path("identity-audit.json").write_text(json.dumps(identities, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n## Packaged identity (unsigned)\n")
+              for item in identities:
+                  f.write("- " + item["path"] + ": " + item["bundle_id"] + "\n")
+          PY
       - name: Package IPA
         run: |
           mkdir -p Payload
@@ -226,4 +242,5 @@ jobs:
             upstream-sha.txt
             LICENSE-upstream
             privacy-audit.json
+            identity-audit.json
           if-no-files-found: error
