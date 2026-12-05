@@ -42,3 +42,12 @@ s = s.replace('.strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8)', '.stro
 s = s.replace('.padding(.top, 6)', '.padding(.top, 6)\n                    .opacity(backgroundOpacity <= 0.01 ? 0 : 1)', 1)
 s = s.replace('.foregroundColor(captionColor(subtitleMode == "original" ? originalColor : subtitleColor))', '.foregroundColor(captionColor(subtitleMode == "original" ? originalColor : subtitleColor))\n                        .shadow(color: .black, radius: 1, x: 0, y: 1)', 1)
 overlay.write_text(s)
+
+# Explicit non-opaque UIKit surfaces, using public UIKit properties only.
+p = Path("LiveSub/PiP/PiPManager.swift")
+s = p.read_text()
+for view in ("host.view", "callVC.view"):
+    anchor = view + ".backgroundColor = .clear"
+    assert s.count(anchor) == 1
+    s = s.replace(anchor, anchor + "\n        " + view + ".isOpaque = false", 1)
+p.write_text(s)
