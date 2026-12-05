@@ -178,6 +178,14 @@ jobs:
                   for category, regex in categories.items():
                       if re.search(regex, line):
                           report["required_reason_candidates"].append({"file": str(p.relative_to(root)), "line": i, "category": category})
+          approved = {"FileTimestamp": {"DDA9.1","C617.1","3B52.1","0A2A.1"}, "SystemBootTime": {"35F9.1","8FFB.1","3D61.1"}, "DiskSpace": {"85F4.1","E174.1","7D9E.1","B728.1"}, "ActiveKeyboards": {"3EC4.1","54BD.1"}, "UserDefaults": {"CA92.1","1C8F.1","C56D.1","AC6B.1"}}
+          report["reason_code_review"] = []
+          for manifest in report["bundled_manifests"]:
+              for entry in manifest["required_reasons"]:
+                  category = entry.get("NSPrivacyAccessedAPIType", "").removeprefix("NSPrivacyAccessedAPICategory")
+                  reasons = entry.get("NSPrivacyAccessedAPITypeReasons", [])
+                  if category not in approved or not reasons or any(r not in approved[category] for r in reasons):
+                      report["reason_code_review"].append({"file": manifest["file"], "category": category, "reasons": reasons})
           declared = set()
           for manifest in report["bundled_manifests"]:
               for entry in manifest["required_reasons"]:
@@ -195,6 +203,8 @@ jobs:
                   f.write(f"- Required reason candidate {category}: {count} occurrences\n")
               for manifest in report["bundled_manifests"]:
                   f.write(f"- Manifest: {manifest['file']}\n")
+              for finding in report["reason_code_review"]:
+                  f.write(f"- REVIEW: reason code in {finding['file']} / {finding['category']}\n")
               for category in report["missing_reason_candidates"]:
                   f.write(f"- REVIEW: candidate category without bundled declaration: {category}\n")
               if not report["bundled_manifests"]:
