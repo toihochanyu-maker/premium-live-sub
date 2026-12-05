@@ -12,6 +12,7 @@ public class MainActivity extends Activity {
  android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
  com.google.mlkit.nl.translate.Translator translator;
  int generation=0;
+ String latestCaption="Chưa có bản dịch";
  WindowManager wm; TextView overlay; int opacity=0;
  @Override public void onCreate(Bundle b){super.onCreate(b); wm=getSystemService(WindowManager.class);
  LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setPadding(24,48,24,24);
@@ -28,14 +29,14 @@ public class MainActivity extends Activity {
  ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);
  source.setAdapter(adapter);target.setAdapter(adapter);source.setSelection(codes.indexOf("zh"));target.setSelection(codes.indexOf("vi"));root.addView(source,root.indexOfChild(input));root.addView(target,root.indexOfChild(input));
  Runnable schedule=()->{
- final int id=++generation; final String value=input.getText().toString();result.setText("");handler.removeCallbacksAndMessages(null);
+ final int id=++generation; final String value=input.getText().toString();result.setText("");latestCaption="";if(overlay!=null)overlay.setText("");handler.removeCallbacksAndMessages(null);
  if(value.trim().isEmpty())return;
  String from=codes.get(source.getSelectedItemPosition()),to=codes.get(target.getSelectedItemPosition());
  if(from.equals(to)){result.setText(value);return;}
  handler.postDelayed(()->{
  if(translator!=null)translator.close();
  final com.google.mlkit.nl.translate.Translator client=com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage(from).setTargetLanguage(to).build());translator=client;
- result.setText("Đang chuẩn bị dịch…");client.downloadModelIfNeeded().addOnSuccessListener(v->{if(id!=generation)return;client.translate(value).addOnSuccessListener(t->{if(id==generation){result.setText(t);if(overlay!=null)overlay.setText(from.toUpperCase(java.util.Locale.ROOT)+" → "+to.toUpperCase(java.util.Locale.ROOT)+"\n"+t);}}).addOnFailureListener(e->{if(id==generation)result.setText("Không dịch được");});}).addOnFailureListener(e->{if(id==generation)result.setText("Không tải được mô hình dịch");});},500);
+ result.setText("Đang chuẩn bị dịch…");client.downloadModelIfNeeded().addOnSuccessListener(v->{if(id!=generation)return;client.translate(value).addOnSuccessListener(t->{if(id==generation){result.setText(t);latestCaption=from.toUpperCase(java.util.Locale.ROOT)+" → "+to.toUpperCase(java.util.Locale.ROOT)+"\n"+t;if(overlay!=null)overlay.setText(latestCaption);}}).addOnFailureListener(e->{if(id==generation)result.setText("Không dịch được");});}).addOnFailureListener(e->{if(id==generation)result.setText("Không tải được mô hình dịch");});},500);
  };
  AdapterView.OnItemSelectedListener listener=new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> p,View v,int pos,long id){schedule.run();}public void onNothingSelected(AdapterView<?> p){}};
  source.setOnItemSelectedListener(listener);target.setOnItemSelectedListener(listener);
@@ -44,7 +45,7 @@ public class MainActivity extends Activity {
  public void onTextChanged(CharSequence s,int st,int before,int count){schedule.run();}
  public void afterTextChanged(android.text.Editable e){}
  });setContentView(root);}
- void showOverlay(){if(overlay!=null)return; overlay=new TextView(this);overlay.setText("🇯🇵 JA → 🇻🇳 VI\nĐây là phụ đề mẫu, chưa dịch trực tiếp.");overlay.setTextColor(Color.WHITE);overlay.setTextSize(18);overlay.setShadowLayer(3,0,1,Color.BLACK);overlay.setPadding(16,8,16,8);overlay.setBackgroundColor(Color.argb(opacity*255/100,0,0,0));
+ void showOverlay(){if(overlay!=null)return; overlay=new TextView(this);overlay.setText(latestCaption);overlay.setTextColor(Color.WHITE);overlay.setTextSize(18);overlay.setShadowLayer(3,0,1,Color.BLACK);overlay.setPadding(16,8,16,8);overlay.setBackgroundColor(Color.argb(opacity*255/100,0,0,0));
  WindowManager.LayoutParams p=new WindowManager.LayoutParams(-2,-2,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);p.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;p.y=100;wm.addView(overlay,p);}
  void removeOverlay(){if(overlay!=null){wm.removeView(overlay);overlay=null;}}
  @Override protected void onDestroy(){generation++;handler.removeCallbacksAndMessages(null);if(translator!=null)translator.close();removeOverlay();super.onDestroy();}
