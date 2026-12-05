@@ -300,13 +300,14 @@ s = s.replace(anchor, r'''    @State private var premiumTab = 0
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: symbol).font(.system(size: 21))
-                Text(title).font(.caption2.weight(premiumTab == index ? .semibold : .regular))
+                Text(title).font(.caption.weight(premiumTab == index ? .semibold : .regular))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             .foregroundStyle(premiumTab == index ? premiumTint : Color.secondary)
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
+            .accessibilityLabel(title)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(premiumTab == index ? .isSelected : [])
