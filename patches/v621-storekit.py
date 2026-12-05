@@ -209,6 +209,11 @@ struct PremiumPlansView: View {
     }
 }
 '''
+import os
+if os.environ.get("PREMIUM_QUOTA_QA") == "1":
+    assert view.count(".disabled(true)") == 1
+    view = view.replace(".disabled(true)", ".disabled(store.isBusy)", 1)
+    view = view.replace("Đang xem trước gói; chưa mở thanh toán.", "Bản QA — chỉ kiểm thử với môi trường thanh toán giả lập.")
 (views / "PremiumPlansView.swift").write_text(view)
 
 p = Path("LiveSub/Views/ContentView.swift")
