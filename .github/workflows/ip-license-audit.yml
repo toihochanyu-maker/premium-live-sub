@@ -26,10 +26,11 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install scanner
-        run: pip install scancode-toolkit==32.5.0
+        run: pip install scancode-toolkit==33.0.0
       - name: Inventory both source trees
         run: |
           mkdir -p reports
+          pip freeze > reports/scanner-dependencies.txt
           scancode --version > reports/scanner-version.txt
           git -C approved rev-parse HEAD > reports/approved-sha.txt
           git -C upstream rev-parse HEAD > reports/upstream-sha.txt
