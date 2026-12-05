@@ -1,0 +1,31 @@
+name: StoreKit fixture validation
+on:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['tests/PremiumProducts.storekit', 'patches/v621-storekit.py', '.github/workflows/storekit-fixture-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate product catalog
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          data = json.loads(Path('tests/PremiumProducts.storekit').read_text())
+          subs = [s for g in data['subscriptionGroups'] for s in g['subscriptions']]
+          ids = [s['productID'] for s in subs]
+          source = Path('patches/v621-storekit.py').read_text()
+          expected = set(re.findall(r'"(com\.premiumlivesub\.[a-z]+\.(?:monthly|yearly))"', source))
+          assert len(ids) == len(set(ids)) == 6
+          assert set(ids) == expected
+          for s in subs:
+              assert float(s['displayPrice']) > 0
+              assert s['recurringSubscriptionPeriod'] == ('P1M' if s['productID'].endswith('.monthly') else 'P1Y')
+              assert s['type'] == 'RecurringSubscription'
+          print('Six subscription products validated; runtime StoreKit tests still required.')
+          PY
