@@ -126,6 +126,25 @@ jobs:
         working-directory: upstream/ios
         run: |
           xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 build
+      - name: Collect privacy audit evidence
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, plistlib, json
+          root = pathlib.Path("upstream/ios")
+          report = {"scope": "static evidence only; not a privacy certification", "matches": [], "manifests": []}
+          pattern = re.compile(r"URLSession|https?://|SFSpeechRecognizer|requiresOnDeviceRecognition|UserDefaults|@AppStorage|AVAudioEngine|RPBroadcast|Keychain|NSLog|Logger")
+          for p in sorted(root.rglob("*.swift")):
+              if "build" in p.parts: continue
+              for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
+                  hits = sorted(set(pattern.findall(line)))
+                  if hits: report["matches"].append({"file": str(p.relative_to(root)), "line": i, "signals": hits})
+          for p in sorted(root.rglob("PrivacyInfo.xcprivacy")):
+              try:
+                  with p.open("rb") as f: data = plistlib.load(f)
+                  report["manifests"].append({"file": str(p.relative_to(root)), "keys": sorted(data)})
+              except Exception: report["manifests"].append({"file": str(p.relative_to(root)), "invalid": True})
+          pathlib.Path("privacy-audit.json").write_text(json.dumps(report, indent=2))
+          PY
       - name: Package IPA
         run: |
           mkdir -p Payload
@@ -141,4 +160,5 @@ jobs:
             PremiumLiveSub-V6.20-Logo.ipa
             upstream-sha.txt
             LICENSE-upstream
+            privacy-audit.json
           if-no-files-found: error
