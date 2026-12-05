@@ -50,6 +50,7 @@ jobs:
           api-level: 35
           arch: x86_64
           script: |
+            gradle -p android :app:connectedDebugAndroidTest
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb logcat -c
             adb shell am start -W -n com.enkiupi.premiumlivesub/.MainActivity
