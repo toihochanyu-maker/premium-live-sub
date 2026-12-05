@@ -2,7 +2,7 @@ name: Text language discovery build
 on:
   push:
     branches: [experiment/v620-text-languages]
-    paths: ['.github/workflows/text-languages-build.yml', 'patches/v621-storekit.py']
+    paths: ['.github/workflows/text-languages-build.yml', 'patches/v621-storekit.py', 'patches/v5-font.py']
 permissions:
   contents: read
 jobs:
