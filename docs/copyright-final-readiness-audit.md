@@ -20,3 +20,10 @@
 - Chưa đủ căn cứ đánh dấu hồ sơ pháp lý hoàn chỉnh hoặc khẳng định giấy phép MIT đã được chứng minh đầy đủ.
 - Không thay đổi mã nguồn ứng dụng, không build lại, không sửa nhánh nghiệm thu.
 - Chỉ chủ đơn mới xác nhận được tư cách tác giả/chủ sở hữu, nguồn gốc đóng góp sáng tạo, tính chính xác của cam đoan và ký hồ sơ.
+
+
+## Bổ sung rà soát LICENSE lồng trong repository (05/12/2026)
+- Git tree tại upstream commit có hai đường dẫn LICENSE: `.agents/skills/bmad-story-automator/LICENSE` và `agent/skills/bmad-story-automator/LICENSE`; cả hai có cùng Git blob SHA `28474a71f98c339405528c08f881388190286a0c`.
+- Nội dung ghi `Copyright (c) 2026 BMAD` và cấp phép MIT cho phần mềm/tài liệu đi kèm skill `bmad-story-automator`. Không có căn cứ để coi LICENSE lồng này là giấy phép MIT cho toàn bộ LiveSub hoặc toàn bộ mã iOS.
+- README gốc tuyên bố MIT ở cấp dự án, nhưng root `LICENSE`, `COPYING`, `NOTICE` không tồn tại tại commit đang dùng; GitHub repository metadata `license=null`. Vì thế vẫn cần bản LICENSE cấp dự án/ xác nhận phạm vi từ người nắm quyền.
+- Kết luận: không sao chép LICENSE của skill vào hồ sơ như giấy phép toàn dự án; ghi rõ khác biệt phạm vi. Chưa khẳng định toàn bộ mã nguồn có giấy phép hợp lệ chỉ dựa vào README.
