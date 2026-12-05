@@ -1,0 +1,34 @@
+name: Marketing metadata package
+on:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['marketing/app-store-vi.json', '.github/workflows/marketing-pack.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and export Fastlane metadata
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d = json.loads(Path("marketing/app-store-vi.json").read_text())
+          assert d["locale"] == "vi"
+          out = Path("marketing-output/metadata/vi")
+          out.mkdir(parents=True, exist_ok=True)
+          for key, limit in {"name":30,"subtitle":30,"promotional_text":170,"keywords":100,"description":4000}.items():
+              value = d[key].strip()
+              assert value and len(value) <= limit, (key,len(value),limit)
+              if key == "keywords":
+                  assert len(value.encode("utf-8")) <= 100
+              (out / (key + ".txt")).write_text(value + "\n", encoding="utf-8")
+          print("Metadata checks passed")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vietnamese-App-Store-metadata
+          path: marketing-output
