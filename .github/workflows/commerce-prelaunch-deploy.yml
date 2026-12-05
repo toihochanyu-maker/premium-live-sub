@@ -1,0 +1,36 @@
+name: Commerce prelaunch deploy
+on:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['commerce/public/**', 'commerce/wrangler.toml', '.github/workflows/commerce-prelaunch-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: commerce-prelaunch
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/feature/storekit-competitive-pricing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node --test commerce/commerce.test.mjs
+      - name: Validate static deployment
+        working-directory: commerce
+        run: npx --yes wrangler@4.136.3 deploy --dry-run
+      - name: Deploy when authorized
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: commerce
+        run: npx --yes wrangler@4.136.3 deploy
+      - name: Report missing credentials
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo 'Deployment blocked by missing Cloudflare credentials; dry run only.' >> "$GITHUB_STEP_SUMMARY"
