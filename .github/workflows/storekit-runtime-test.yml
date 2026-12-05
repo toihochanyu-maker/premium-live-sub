@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: storekit-runtime-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   runtime:
     runs-on: macos-15
