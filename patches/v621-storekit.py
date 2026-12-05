@@ -356,3 +356,47 @@ s = s.replace(anchor, '''    public static let supportedLanguages: [AppLanguage]
 
 ''' + anchor, 1)
 p.write_text(s)
+
+# Text auto-translation: debounce input and serialize sessions; reject stale results.
+p = Path("LiveSub/Views/PremiumTextTools.swift")
+if not p.exists():
+    matches = list(Path("LiveSub").rglob("PremiumTextTools.swift"))
+    assert len(matches) == 1
+    p = matches[0]
+s = p.read_text()
+def replace_once(a,b):
+    global s
+    assert s.count(a) == 1, a
+    s = s.replace(a,b,1)
+replace_once('@State private var busy = false', '@State private var busy = false\n    @State private var autoTranslate = true\n    @State private var pendingText = ""\n    @State private var pendingSource = ""\n    @State private var pendingTarget = ""')
+replace_once('Section("Ngôn ngữ") {', 'Section("Ngôn ngữ") {\n                if !imageMode { Toggle("Tự động dịch khi nhập", isOn: $autoTranslate) }')
+replace_once('.disabled(busy)\n                Button("Xóa văn bản"', '.disabled(busy && imageMode)\n                Button("Xóa văn bản"')
+replace_once('output = ""; status = "Đang dịch…"; busy = true', 'pendingText = input; pendingSource = source; pendingTarget = target\n                    output = ""; status = "Đang dịch…"; busy = true')
+replace_once('.translationTask(config) { session in', '''.task(id: [input, source, target, String(autoTranslate), String(busy), String(languages.count)]) {
+            guard !imageMode, autoTranslate, !busy, !languages.isEmpty else { return }
+            guard !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, source != target else { output = ""; return }
+            guard input != pendingText || source != pendingSource || target != pendingTarget else { return }
+            output = ""
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            guard !Task.isCancelled else { return }
+            pendingText = input; pendingSource = source; pendingTarget = target
+            status = "Đang dịch…"; busy = true
+            let next = TranslationSession.Configuration(source: Locale.Language(identifier: source), target: Locale.Language(identifier: target))
+            if config == next { config?.invalidate() } else { config = next }
+        }
+        .translationTask(config) { session in''')
+replace_once('output = try await session.translate(input).targetText', '''let requested = imageMode ? input : pendingText
+                    let result = try await session.translate(requested).targetText
+                    if imageMode || (input == requested && source == pendingSource && target == pendingTarget) { output = result }''')
+p.write_text(s)
+# Expose the existing background preference in settings.
+p = Path("LiveSub/Views/ContentView.swift")
+s = p.read_text()
+if '@AppStorage("backgroundOpacity")' not in s:
+    anchor = '    @AppStorage("subtitleMode")'
+    assert s.count(anchor) == 1
+    s = s.replace(anchor, '    @AppStorage("backgroundOpacity") private var backgroundOpacity: Double = 0.20\n' + anchor, 1)
+anchor = 'Toggle("Center subtitles", isOn: $subtitleCentered)'
+assert s.count(anchor) == 1
+s = s.replace(anchor, anchor + '\n                    VStack(alignment: .leading) {\n                        Text("Độ đậm nền: \\(Int(backgroundOpacity * 100))%")\n                        Slider(value: $backgroundOpacity, in: 0...1, step: 0.05)\n                        Button("Xóa nền (0%)") { backgroundOpacity = 0 }\n                    }', 1)
+p.write_text(s)
