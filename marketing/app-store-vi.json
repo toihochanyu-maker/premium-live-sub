@@ -1,0 +1,10 @@
+{
+  "locale": "vi",
+  "name": "Premium Live Sub",
+  "subtitle": "Dịch phụ đề trực tiếp",
+  "promotional_text": "Video vừa đăng, chưa có Vietsub? Khám phá nội dung nước ngoài với phụ đề dịch trực tiếp trên iPhone.",
+  "keywords": "dịch,phụ đề,tiếng Trung,tiếng Nhật,tiếng Hàn,tiếng Anh,học ngoại ngữ,video",
+  "description": "Video mới đăng chưa có Vietsub? Premium Live Sub giúp bạn theo dõi nội dung nước ngoài bằng phụ đề dịch trực tiếp. Chọn ngôn ngữ, bắt đầu chia sẻ âm thanh và xem phụ đề nổi trong lúc phát nội dung tương thích. Kết quả dịch phụ thuộc vào âm thanh, ngôn ngữ và điều kiện sử dụng.",
+  "screenshots": ["Video mới chưa có Vietsub?", "Đọc phụ đề khi đang xem", "Chọn ngôn ngữ bạn học", "Không cần đợi bản dịch"],
+  "status": "draft_pending_real_device_captures_and_release_review"
+}
