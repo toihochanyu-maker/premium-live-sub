@@ -35,6 +35,25 @@ final class StoreKitTransactionTests: XCTestCase {
         try await waitForEntitlement(id, expected: false)
     }
 
+    @MainActor func testQuotaPersistenceAndRollover() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storage = UsageLedgerStorage(url: dir.appendingPathComponent("usage.json"))
+        let ids: Set<String> = ["com.premiumlivesub.basic.monthly"]
+        let meter = UsageMeter(storage: storage)
+        XCTAssertTrue(try meter.charge(seconds: 60, period: "2026-12", verifiedIDs: ids))
+        try meter.flush()
+        let reopened = UsageMeter(storage: storage)
+        for _ in 0..<3 {
+            XCTAssertEqual(try reopened.remaining(period: "2026-12", verifiedIDs: ids), 23940)
+        }
+        XCTAssertEqual(try reopened.remaining(period: "2027-01", verifiedIDs: ids), 24000)
+        XCTAssertTrue(try reopened.charge(seconds: 60, period: "2027-01", verifiedIDs: ids))
+        try reopened.flush()
+        XCTAssertEqual(try UsageMeter(storage: storage).remaining(period: "2027-01", verifiedIDs: ids), 23940)
+        XCTAssertEqual(try reopened.remaining(period: "2027-01", verifiedIDs: []), 1140)
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
