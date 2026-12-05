@@ -76,8 +76,9 @@ final class UsageMeter {
         try storage.save(cached)
         dirtySeconds = 0
     }
-    init(storage: UsageLedgerStorage) { self.storage = storage }
-    static let shared = UsageMeter(storage: UsageLedgerStorage(url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PremiumLiveSub/usage.json")))
+    private let checkpointSeconds: Double
+    init(storage: UsageLedgerStorage, checkpointSeconds: Double = 0) { self.storage = storage; self.checkpointSeconds = checkpointSeconds }
+    static let shared = UsageMeter(storage: UsageLedgerStorage(url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PremiumLiveSub/usage.json")), checkpointSeconds: 1)
     static func currentPeriod(now: Date = Date()) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
@@ -93,11 +94,14 @@ final class UsageMeter {
         var ledger = try ledger(for: period)
         let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
         guard ledger.consume(seconds: seconds, limitMinutes: limit) else { return false }
-        // Persist before acknowledging usage; a failed write must not mutate the cache.
-        // Avoid redundant directory creation on every buffer.
-        try storage.save(ledger)
+        let pending = dirtySeconds + seconds
+        if pending >= checkpointSeconds || ledger.remaining(limitMinutes: limit) <= 0 {
+            try storage.save(ledger)
+            dirtySeconds = 0
+        } else {
+            dirtySeconds = pending
+        }
         cachedLedger = ledger
-        dirtySeconds = 0
         return true
     }
 }
