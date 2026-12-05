@@ -60,6 +60,13 @@ enum SubscriptionAllowance {
 final class UsageMeter {
     private let storage: UsageLedgerStorage
     init(storage: UsageLedgerStorage) { self.storage = storage }
+    static let shared = UsageMeter(storage: UsageLedgerStorage(url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PremiumLiveSub/usage.json")))
+    static func currentPeriod(now: Date = Date()) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let parts = calendar.dateComponents([.year, .month], from: now)
+        return String(format: "%04d-%02d", parts.year!, parts.month!)
+    }
     func remaining(period: String, verifiedIDs: Set<String>) throws -> Double {
         let ledger = try storage.load(period: period)
         let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
