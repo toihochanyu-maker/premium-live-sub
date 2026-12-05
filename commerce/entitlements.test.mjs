@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {calculateEntitlement as calc} from './entitlements.mjs';
+const day=86400000, start=Date.parse('2026-01-01T00:00:00Z');
+const catalog={monthly:{durationMs:30*day},lifetime:{durationMs:null}};
+const row=(id,offset=0,plan='monthly',extra={})=>({order_code:id,plan_id:plan,granted_at:new Date(start+offset*day).toISOString(),...extra});
+test('empty and unknown purchases deny access',()=>assert.equal(calc([row(1,0,'unknown')],catalog,start).isActive,false));
+test('expiry boundary',()=>{assert.equal(calc([row(1)],catalog,start+29*day).isActive,true);assert.equal(calc([row(1)],catalog,start+30*day).isActive,false)});
+test('early renewal stacks and duplicates do not',()=>assert.equal(calc([row(2,10),row(1),row(1)],catalog,start+20*day).expiresAt,start+60*day));
+test('late renewal starts at purchase',()=>assert.equal(calc([row(1),row(2,40)],catalog,start+41*day).expiresAt,start+70*day));
+test('lifetime and revoked lifetime',()=>{assert.deepEqual(calc([row(1,0,'lifetime')],catalog,start),{isActive:true,expiresAt:null});assert.equal(calc([row(1,0,'lifetime',{revoked:true})],catalog,start).isActive,false)});
+test('future and malformed purchases deny access',()=>assert.equal(calc([row(1,1),row(2,0,'monthly',{granted_at:'invalid'})],catalog,start).isActive,false));
