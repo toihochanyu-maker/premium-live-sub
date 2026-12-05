@@ -11,3 +11,7 @@ The app uses user-initiated screen broadcast or microphone access to recognize s
 - Obtain owner approval before publication.
 
 No claims of zero collection or guaranteed confidentiality are approved by this draft.
+
+
+## Upstream architecture evidence (not final release verification)
+The upstream README at https://github.com/martinfou/live-sub describes iOS ReplayKit audio capture, local TCP loopback, Apple Speech recognition, Apple TranslationSession and Google GTX online fallback when local models are unavailable. Do not advertise fully offline processing or no external transmission until the pinned, patched release build is audited. Verify actual fallback request payload, endpoint, consent, retention and provider terms; distinguish local audio IPC from external transcript transfer. Confirm whether Apple speech recognition requires on-device mode in every path. No engine changes are authorized by this documentation.
