@@ -6,7 +6,7 @@ Bản chuẩn bị nội bộ, không thay thế biểu mẫu chính thức, kh�
 
 - Tác phẩm: Premium Live Sub, chương trình máy tính iOS.
 - Phiên bản đối chiếu: 6a46cd5cfc7a8849b11d4231fbae0ebfb81341d4.
-- Hệ thống AI thực tế sử dụng: chủ dự án xác nhận tên và vai trò từng hệ thống.
+- Hệ thống AI thực tế sử dụng: ChatGPT và OpenAI Codex, hai công cụ hỗ trợ phát triển được chủ dự án xác nhận ngày 05/12/2026. Vai trò từng công đoạn và câu lệnh thực tế cần đối chiếu chứng cứ; không tự suy diễn.
 - Mục đích sử dụng: đối chiếu lịch sử yêu cầu, bản vá, kiểm thử và lựa chọn thiết kế; phân biệt phần AI sinh với đóng góp trực tiếp của con người.
 - Chứng cứ: lịch sử commit, yêu cầu thiết kế, quyết định nghiệm thu và chỉnh sửa có thể xác minh. Không coi nghiệm thu đơn thuần là chứng minh tác giả.
 - Phạm vi quyền: loại trừ mã nguồn gốc và tài nguyên bên thứ ba không thuộc quyền sở hữu; xác minh giấy phép riêng.
