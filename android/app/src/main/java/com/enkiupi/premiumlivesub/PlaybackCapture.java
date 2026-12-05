@@ -17,7 +17,7 @@ public final class PlaybackCapture implements AutoCloseable {
  public synchronized void start(Sink sink){
  if(worker!=null)throw new IllegalStateException("Already started");
  record.startRecording();running=true;
- worker=new Thread(()->{short[] pcm=new short[1600];while(running){int n=record.read(pcm,0,pcm.length);if(n<0)break;if(n>0)sink.onSamples(java.util.Arrays.copyOf(pcm,n),n);}running=false;},"premium-playback");worker.start();
+ worker=new Thread(()->{short[] pcm=new short[1600];try{while(running){int n=record.read(pcm,0,pcm.length);if(n<0)break;if(n>0&&running)sink.onSamples(java.util.Arrays.copyOf(pcm,n),n);}}catch(RuntimeException | LinkageError e){android.util.Log.e("PremiumCapture","Worker stopped",e);}finally{running=false;}},"premium-playback");worker.start();
  }
  @Override public synchronized void close(){running=false;try{record.stop();}catch(IllegalStateException ignored){}if(worker!=null){try{worker.join(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}}record.release();}
 }
