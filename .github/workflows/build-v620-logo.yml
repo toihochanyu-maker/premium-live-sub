@@ -223,6 +223,12 @@ jobs:
                   report["manifests"].append({"file": str(p.relative_to(root)), "keys": sorted(data)})
               except Exception: report["manifests"].append({"file": str(p.relative_to(root)), "invalid": True})
           bundle = root / "build/Build/Products/Release-iphoneos/LiveSub.app"
+          manifest = bundle / "PrivacyInfo.xcprivacy"
+          if not manifest.is_file():
+              raise SystemExit("Missing app-root PrivacyInfo.xcprivacy")
+          data = plistlib.loads(manifest.read_bytes())
+          if not any(e.get("NSPrivacyAccessedAPIType") == "NSPrivacyAccessedAPICategoryUserDefaults" and "CA92.1" in e.get("NSPrivacyAccessedAPITypeReasons", []) for e in data.get("NSPrivacyAccessedAPITypes", [])):
+              raise SystemExit("Missing verified app-local UserDefaults reason CA92.1")
           report["bundled_manifests"] = []
           for p in sorted(bundle.rglob("PrivacyInfo.xcprivacy")):
               with p.open("rb") as f: data = plistlib.load(f)
