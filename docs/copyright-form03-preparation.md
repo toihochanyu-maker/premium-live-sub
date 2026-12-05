@@ -21,3 +21,6 @@ Thủ tục cấp mới: https://vpcp.dichvucong.gov.vn/p/home/dvc-tthc-thu-tuc-
 - Mục AI: Có sử dụng ChatGPT và OpenAI Codex, theo xác nhận trực tiếp ngày 05/12/2026; vai trò cụ thể đối chiếu chứng cứ. Phụ lục phải phân biệt nội dung người sáng tạo trực tiếp và nội dung AI tạo, công đoạn sử dụng, câu lệnh thực tế và nguồn câu lệnh. Lưu chứng cứ theo quy định được dẫn tại trang 64; không tự tạo lịch sử prompt.
 - Mục tác phẩm phái sinh: đối chiếu LiveSub; danh tính tác giả và chủ sở hữu gốc chưa xác minh, không suy diễn từ tên tài khoản GitHub.
 - Không ký cam đoan trước khi xác định phạm vi quyền và đóng góp thực tế. Không thay đổi ứng dụng.
+
+## Xác nhận ngày hoàn thành
+Chủ dự án xác nhận trực tiếp ngày hoàn thành tác phẩm Premium Live Sub là 05/12/2026. Sử dụng ngày này trong tờ khai; chữ ký chính thức vẫn cần thực hiện riêng. Không thay đổi sản phẩm.
