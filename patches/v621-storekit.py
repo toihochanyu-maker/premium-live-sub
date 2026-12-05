@@ -109,6 +109,12 @@ final class PremiumStore: ObservableObject {
     }
 
     var hasPremium: Bool { !activeProductIDs.isEmpty }
+    var allowanceLabel: String {
+        if let minutes = activeProductIDs.compactMap({ SubscriptionAllowance.minutes(for: $0) }).max() {
+            return "\(minutes) phút/tháng"
+        }
+        return "Gói miễn phí"
+    }
 }
 '''
 (views / "PremiumStore.swift").write_text(store)
@@ -122,6 +128,7 @@ struct PremiumPlansView: View {
     var body: some View {
         Form {
             Section {
+                Text(store.allowanceLabel).font(.headline)
                 Label(store.hasPremium ? "Premium is active" : "Choose a plan",
                       systemImage: store.hasPremium ? "checkmark.seal.fill" : "crown.fill")
                     .font(.headline)
