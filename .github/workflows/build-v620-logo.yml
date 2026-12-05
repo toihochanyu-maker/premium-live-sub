@@ -123,6 +123,18 @@ jobs:
           xcodebuild -showsdks | grep -E 'iOS 27|iOS 26'
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Remove inherited signing team from unsigned project
+        working-directory: upstream/ios
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("project.yml")
+          s = p.read_text()
+          s = re.sub(r"(?m)^ *DEVELOPMENT_TEAM:.*\n", "", s)
+          assert "DEVELOPMENT_TEAM:" not in s
+          p.write_text(s)
+          PY
       - name: Generate project
         working-directory: upstream/ios
         run: |
