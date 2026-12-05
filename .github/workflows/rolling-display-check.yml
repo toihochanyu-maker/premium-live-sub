@@ -7,8 +7,8 @@ permissions:
   contents: read
 jobs:
   export:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: macos-15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -168,7 +168,7 @@ jobs:
       - name: Final source display name and verify
         working-directory: upstream/ios
         run: |
-          sed -i 's/CFBundleDisplayName: "LiveSub"/CFBundleDisplayName: "Premium Live Sub"/' project.yml
+          sed -i '' 's/CFBundleDisplayName: "LiveSub"/CFBundleDisplayName: "Premium Live Sub"/' project.yml
           grep -F 'private let enforceUsageQuota = false' LiveSub/Speech/SpeechRecognizer.swift
           grep -F '.disabled(true)' LiveSub/Views/PremiumPlansView.swift
       - name: Verify presentation-only patch
@@ -192,4 +192,22 @@ jobs:
         with:
           name: rolling-display-source
           path: upstream/ios/LiveSub/PiP/SubtitleOverlayView.swift
+          if-no-files-found: error
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Compile isolated iOS experiment
+        working-directory: upstream/ios
+        run: |
+          xcodegen generate
+          xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/rolling-build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned experiment IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/rolling-package/Payload"
+          cp -R "$RUNNER_TEMP/rolling-build/Build/Products/Release-iphoneos/LiveSub.app" "$RUNNER_TEMP/rolling-package/Payload/"
+          cd "$RUNNER_TEMP/rolling-package"
+          zip -qry "$GITHUB_WORKSPACE/PremiumLiveSub-rolling-experiment.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rolling-experiment-unsigned-ipa
+          path: PremiumLiveSub-rolling-experiment.ipa
           if-no-files-found: error
