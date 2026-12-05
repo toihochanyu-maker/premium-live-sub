@@ -209,6 +209,18 @@ final class StoreKitTransactionTests: XCTestCase {
         try await waitForEntitlement(id, expected: false)
     }
 
+    @MainActor func testEmptyPurchaseHistory() async throws {
+        let session = try SKTestSession(configurationFileNamed: "PremiumProducts")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+        for plan in ["basic", "pro", "max"] {
+            for period in ["monthly", "yearly"] {
+                try await waitForEntitlement("com.premiumlivesub.\(plan).\(period)", expected: false)
+            }
+        }
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
