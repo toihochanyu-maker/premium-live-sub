@@ -180,6 +180,19 @@ jobs:
               entry["NSPrivacyAccessedAPITypeReasons"].append("CA92.1")
           p.write_bytes(plistlib.dumps(data))
           PY
+      - name: Preserve camera permission in generated project
+        working-directory: upstream/ios
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project.yml")
+          s = p.read_text()
+          anchor = "        NSSpeechRecognitionUsageDescription:"
+          assert s.count(anchor) == 1
+          if "NSCameraUsageDescription:" not in s:
+              s = s.replace(anchor, '        NSCameraUsageDescription: "Premium Live Sub sử dụng camera để chụp ảnh cần dịch."\n' + anchor, 1)
+          p.write_text(s)
+          PY
       - name: Generate project
         working-directory: upstream/ios
         run: |
@@ -280,6 +293,9 @@ jobs:
           python3 - <<'PY'
           import plistlib, pathlib, json, os
           root = pathlib.Path("upstream/ios/build/Build/Products/Release-iphoneos/LiveSub.app")
+          with (root / "Info.plist").open("rb") as f:
+              app_info = plistlib.load(f)
+          assert app_info.get("NSCameraUsageDescription", "").strip(), "Packaged app missing camera usage description"
           paths = [root / "Info.plist", *sorted(root.glob("PlugIns/*.appex/Info.plist"))]
           identities = []
           for p in paths:
