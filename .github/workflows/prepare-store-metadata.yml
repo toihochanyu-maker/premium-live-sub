@@ -23,6 +23,10 @@ jobs:
           test -s release/privacy-draft.md
           test -s release/v6-device-acceptance.md
           cp docs/app-store-release-gate.md release/
+          cp marketing/terms-draft-vi.md release/
+          cp -R marketing/support-site release/support-site
+          test -s release/support-site/index.html
+          test -s release/terms-draft-vi.md
       - uses: actions/upload-artifact@v4
         with:
           name: PremiumLiveSub-store-drafts
