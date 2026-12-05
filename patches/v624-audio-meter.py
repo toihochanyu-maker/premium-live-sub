@@ -26,4 +26,12 @@ s=s.replace(old,"            guard admitAudio(buffer) else { return }\n"+old,1)
 old="                self.recognitionRequest?.append(buffer)"
 assert s.count(old)==1
 s=s.replace(old,"                guard let request = self.recognitionRequest, self.admitAudio(buffer) else { return }\n                request.append(buffer)",1)
+anchor="    public func stopStreaming() {"
+assert anchor in s
+s=s.replace(anchor,anchor+'''
+        if enforceUsageQuota {
+            do { try UsageMeter.shared.flush() }
+            catch { statusMessage = "Không lưu được thời lượng" }
+        }
+''',1)
 p.write_text(s)
