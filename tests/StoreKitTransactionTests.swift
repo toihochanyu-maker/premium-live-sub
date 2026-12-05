@@ -44,6 +44,19 @@ final class StoreKitTransactionTests: XCTestCase {
         XCTAssertEqual(remaining, 23940)
         try session.expireSubscription(productIdentifier: id)
         try await waitForEntitlement(id, expected: false)
+        var expiredIDs = Set<String>()
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let tx) = result, tx.productID == id,
+               tx.revocationDate == nil, !tx.isUpgraded,
+               (tx.expirationDate ?? .distantFuture) > Date() {
+                expiredIDs.insert(tx.productID)
+            }
+        }
+        XCTAssertTrue(expiredIDs.isEmpty)
+        XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: expiredIDs), 1740)
+        XCTAssertFalse(try meter.charge(seconds: 1741, period: "2026-12", verifiedIDs: expiredIDs))
+        XCTAssertEqual(try meter.remaining(period: "2026-12", verifiedIDs: expiredIDs), 1740)
+
     }
 
     @MainActor func testQuotaPersistenceAndRollover() throws {
