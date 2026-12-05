@@ -177,6 +177,22 @@ final class StoreKitTransactionTests: XCTestCase {
         }
     }
 
+    @MainActor func testAllSixProductsAvailable() async throws {
+        let session = try SKTestSession(configurationFileNamed: "PremiumProducts")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        let ids = Set(["basic", "pro", "max"].flatMap { plan in
+            ["monthly", "yearly"].map { "com.premiumlivesub.\(plan).\($0)" }
+        })
+        let products = try await Product.products(for: ids)
+        XCTAssertEqual(Set(products.map(\.id)), ids)
+        for product in products {
+            let subscription = try XCTUnwrap(product.subscription)
+            XCTAssertEqual(subscription.subscriptionPeriod.unit, product.id.hasSuffix(".yearly") ? .year : .month)
+            XCTAssertEqual(subscription.subscriptionPeriod.value, 1)
+        }
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
