@@ -153,7 +153,7 @@ struct PremiumPlansView: View {
                 Label(store.hasPremium ? "Premium is active" : "Choose a plan",
                       systemImage: store.hasPremium ? "checkmark.seal.fill" : "crown.fill")
                     .font(.headline)
-                Text("Choose monthly or annual access. The final price and billing terms are shown by Apple before you confirm.")
+                Text("Gói tự động gia hạn theo tháng hoặc năm. Bạn có thể quản lý hoặc hủy trong tài khoản Apple. Giá và điều khoản thanh toán được Apple hiển thị trước khi xác nhận.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -171,11 +171,11 @@ struct PremiumPlansView: View {
                                 Text(product.description)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                Text(product.displayPrice)
+                                Text(product.displayPrice + (product.id.hasSuffix(".yearly") ? " / năm" : " / tháng"))
                                     .font(.subheadline.weight(.semibold))
                             }
                             Spacer()
-                            Button("Subscribe") {
+                            Button("Đăng ký") {
                                 Task { await store.purchase(product) }
                             }
                             .buttonStyle(.borderedProminent)
@@ -187,18 +187,21 @@ struct PremiumPlansView: View {
             }
 
             Section {
-                Button("Restore purchases") { Task { await store.restore() } }
+                Button("Khôi phục giao dịch") { Task { await store.restore() } }
                     .disabled(store.isBusy)
-                Button("Refresh plans") { Task { await store.refresh() } }
+                Button("Làm mới gói") { Task { await store.refresh() } }
                     .disabled(store.isBusy)
-                Link("Manage or cancel subscription",
+                Link("Quản lý hoặc hủy thuê bao",
                      destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                Link("Điều khoản sử dụng của Apple", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                Text("Đang xem trước gói; chưa mở thanh toán.")
+                    .font(.footnote)
                 Text(store.message)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("Premium plans")
+        .navigationTitle("Gói Premium")
         .task { await store.refresh() }
         .onChange(of: scenePhase) { phase in
             if phase == .active { Task { await store.updateEntitlements() } }
