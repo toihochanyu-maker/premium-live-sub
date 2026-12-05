@@ -143,6 +143,12 @@ jobs:
                   with p.open("rb") as f: data = plistlib.load(f)
                   report["manifests"].append({"file": str(p.relative_to(root)), "keys": sorted(data)})
               except Exception: report["manifests"].append({"file": str(p.relative_to(root)), "invalid": True})
+          bundle = root / "build/Build/Products/Release-iphoneos/LiveSub.app"
+          report["bundled_manifests"] = []
+          for p in sorted(bundle.rglob("PrivacyInfo.xcprivacy")):
+              with p.open("rb") as f: data = plistlib.load(f)
+              report["bundled_manifests"].append({"file": str(p.relative_to(bundle)), "keys": sorted(data), "required_reasons": data.get("NSPrivacyAccessedAPITypes", [])})
+          report["required_reason_review"] = "Verify each executable and extension separately against Apple documentation."
           pathlib.Path("privacy-audit.json").write_text(json.dumps(report, indent=2))
           PY
       - name: Package IPA
