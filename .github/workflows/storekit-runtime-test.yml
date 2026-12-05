@@ -31,7 +31,20 @@ jobs:
           PY
           cat > Runtime/Tests/PremiumStoreIntegrationTests.swift <<'SWIFT'
           import XCTest
+          import StoreKitTest
           @MainActor final class PremiumStoreIntegrationTests: XCTestCase {
+              func testProductionEntitlementAfterExternalPurchase() async throws {
+                  let session = try SKTestSession(configurationFileNamed: "PremiumProducts")
+                  session.disableDialogs = true
+                  session.clearTransactions()
+                  defer { session.clearTransactions() }
+                  let store = PremiumStore()
+                  let id = "com.premiumlivesub.basic.monthly"
+                  try session.buyProduct(productIdentifier: id)
+                  await store.updateEntitlements()
+                  XCTAssertTrue(store.activeProductIDs.contains(id))
+                  XCTAssertTrue(store.hasPremium)
+              }
               func testProductionProductIDsMatchAllowance() {
                   XCTAssertEqual(Set(PremiumStore.productIDs).count, 6)
                   for id in PremiumStore.productIDs {
