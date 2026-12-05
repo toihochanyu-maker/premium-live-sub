@@ -90,6 +90,18 @@ jobs:
                   let restarted = UsageMeter(storage: storage)
                   XCTAssertEqual(try restarted.remaining(period: "2026-12", verifiedIDs: []), 1798.75, accuracy: 0.001)
               }
+              func testFreshStoreRecoversExistingPurchase() async throws {
+                  let session = try SKTestSession(configurationFileNamed: "PremiumProducts")
+                  session.disableDialogs = true
+                  session.clearTransactions()
+                  defer { session.clearTransactions() }
+                  let id = "com.premiumlivesub.max.monthly"
+                  try session.buyProduct(productIdentifier: id)
+                  let freshStore = PremiumStore()
+                  await freshStore.updateEntitlements()
+                  XCTAssertTrue(freshStore.activeProductIDs.contains(id))
+                  XCTAssertEqual(SubscriptionAllowance.effectiveLimit(verifiedIDs: freshStore.activeProductIDs, freeMinutes: 20), 3000)
+              }
               func testProductionProductIDsMatchAllowance() {
                   XCTAssertEqual(Set(PremiumStore.productIDs).count, 6)
                   for id in PremiumStore.productIDs {
