@@ -22,6 +22,10 @@ jobs:
           ref: a0a1af0b124e852150c4e39864d8770e632b2e1d
           path: upstream
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: audit-tools
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -37,6 +41,9 @@ jobs:
           rm -rf approved/.git upstream/.git
           scancode -clp --json-pp reports/approved.json approved
           scancode -clp --json-pp reports/upstream.json upstream
+      - name: Summarize completed scans
+        run: |
+          python audit-tools/scripts/summarize-ip-scan.py reports/approved.json reports/upstream.json > reports/summary.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
