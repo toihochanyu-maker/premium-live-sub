@@ -8,6 +8,7 @@ on:
       - 'patches/v621-storekit.py'
       - 'patches/v622-stable-segments.py'
       - 'patches/v623-quota-core.py'
+      - 'patches/v624-audio-meter.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -94,6 +95,7 @@ jobs:
         run: |
           python3 ../../patches/v623-quota-core.py
           python3 ../../patches/v621-storekit.py
+          python3 ../../patches/v624-audio-meter.py
       - name: Apply approved app icon only
         working-directory: upstream/ios
         run: |
