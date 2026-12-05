@@ -73,12 +73,13 @@ final class PremiumStore: ObservableObject {
     }
 
     func restore() async {
+        guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
         do {
             try await AppStore.sync()
             await updateEntitlements()
-            message = "Purchase restoration completed."
+            message = activeProductIDs.isEmpty ? "Không tìm thấy gói còn hiệu lực." : "Đã khôi phục gói Premium."
         } catch {
             message = "Restore failed: \(error.localizedDescription)"
         }
