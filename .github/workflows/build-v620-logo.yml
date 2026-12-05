@@ -128,6 +128,22 @@ jobs:
         run: |
           sed -i '' 's/CFBundleDisplayName: "LiveSub"/CFBundleDisplayName: "Premium Live Sub"/' project.yml
           xcodegen generate
+      - name: Verify QA switches before build
+        env:
+          PREMIUM_QUOTA_QA: ${{ matrix.quota }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          qa = os.environ["PREMIUM_QUOTA_QA"] == "1"
+          root = Path("upstream/ios/LiveSub")
+          speech = (root / "Speech/SpeechRecognizer.swift").read_text()
+          plans = (root / "Views/PremiumPlansView.swift").read_text()
+          assert ("private let enforceUsageQuota = true" in speech) == qa
+          assert ("private let enforceUsageQuota = false" in speech) == (not qa)
+          assert (".disabled(true)" in plans) == (not qa)
+          print("QA switches verified:", qa)
+          PY
       - name: Build unsigned device app
         working-directory: upstream/ios
         run: |
