@@ -16,6 +16,21 @@ final class StoreKitTransactionTests: XCTestCase {
         try await waitForEntitlement(id, expected: true)
         try session.forceRenewalOfSubscription(productIdentifier: id)
         try await waitForEntitlement(id, expected: true)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let meter = UsageMeter(storage: UsageLedgerStorage(url: dir.appendingPathComponent("usage.json")))
+        var verified = Set<String>()
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let tx) = result, tx.productID == id, tx.revocationDate == nil, !tx.isUpgraded, (tx.expirationDate ?? .distantFuture) > Date() {
+                verified.insert(tx.productID)
+            }
+        }
+        let balance = try meter.remaining(period: "2026-12", verifiedIDs: verified)
+        XCTAssertEqual(balance, 24000)
+        let accepted = try meter.charge(seconds: 60, period: "2026-12", verifiedIDs: verified)
+        XCTAssertTrue(accepted)
+        let remaining = try meter.remaining(period: "2026-12", verifiedIDs: verified)
+        XCTAssertEqual(remaining, 23940)
         try session.expireSubscription(productIdentifier: id)
         try await waitForEntitlement(id, expected: false)
     }
