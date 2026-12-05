@@ -178,6 +178,12 @@ jobs:
                   for category, regex in categories.items():
                       if re.search(regex, line):
                           report["required_reason_candidates"].append({"file": str(p.relative_to(root)), "line": i, "category": category})
+          declared = set()
+          for manifest in report["bundled_manifests"]:
+              for entry in manifest["required_reasons"]:
+                  if entry.get("NSPrivacyAccessedAPITypeReasons"):
+                      declared.add(entry.get("NSPrivacyAccessedAPIType", ""))
+          report["missing_reason_candidates"] = sorted({x["category"] for x in report["required_reason_candidates"] if "NSPrivacyAccessedAPICategory" + x["category"] not in declared})
           report["required_reason_review"] = "Verify each executable and extension separately against Apple documentation."
           pathlib.Path("privacy-audit.json").write_text(json.dumps(report, indent=2))
           import os
@@ -189,6 +195,8 @@ jobs:
                   f.write(f"- Required reason candidate {category}: {count} occurrences\n")
               for manifest in report["bundled_manifests"]:
                   f.write(f"- Manifest: {manifest['file']}\n")
+              for category in report["missing_reason_candidates"]:
+                  f.write(f"- REVIEW: candidate category without bundled declaration: {category}\n")
               if not report["bundled_manifests"]:
                   f.write("**Manual review required: no bundled privacy manifests found.**\n")
           PY
