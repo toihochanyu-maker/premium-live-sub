@@ -11,3 +11,10 @@ Checklist: ScanCode inventory of actual patched source and bundled dependencies;
 
 References: https://github.com/aboutcode-org/scancode-toolkit
 https://cov.gov.vn/quyen-tac-gia-quyen-lien-quan/bo-tai-lieu-huong-dan-thu-tuc-hanh-chinh-ve-dang-ky-quyen-tac-gia-quyen-lien-quan-171084.html
+
+## Pinned README evidence
+README blob ee7b24a46703e7e0a4728126c7d2930fb70b5e48 at pinned upstream commit contains:
+> [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+> ## 📜 License
+> This project is licensed under the MIT License.
+Current public README also declares MIT. Preserve this evidence. Confirm full license notice, copyright holder, iOS scope and dependency/asset rights before release; missing root LICENSE is not by itself proof of no permission.
