@@ -1,0 +1,69 @@
+# Contribution evidence inventory
+
+Approved baseline: 6a46cd5cfc7a8849b11d4231fbae0ebfb81341d4. The following paths exist in the baseline Git tree. This is an evidence index, not a declaration of authorship or ownership. Review each diff against upstream and record human creative decisions, AI assistance, third-party material and license obligations before filing. Tests and marketing files are separate from shipped code.
+
+- `marketing/app-store-vi.json`
+- `marketing/fastlane/Fastfile`
+- `marketing/launch-kit.md`
+- `marketing/launch-vietnam-v1.md`
+- `marketing/organic-launch-7days.md`
+- `marketing/prepare_metadata.py`
+- `marketing/pricing-proposal-v1.md`
+- `marketing/privacy-draft.md`
+- `marketing/render-ad.py`
+- `marketing/render-campaign.py`
+- `marketing/social-campaign-vi.md`
+- `marketing/support-site/index.html`
+- `marketing/support-site/privacy.html`
+- `marketing/terms-draft-vi.md`
+- `patches/v2-stability.py`
+- `patches/v3-display.py`
+- `patches/v4-settings.py`
+- `patches/v5-font.py`
+- `patches/v51-compact.py`
+- `patches/v52-text.py`
+- `patches/v53-language-availability.py`
+- `patches/v54-resume.py`
+- `patches/v55-photo.py`
+- `patches/v56-speak.py`
+- `patches/v57-dictation.py`
+- `patches/v58-whisper.py`
+- `patches/v60-store.py`
+- `patches/v61-restore.py`
+- `patches/v610-cinema.py`
+- `patches/v611-recovery.py`
+- `patches/v612-pip-layout.py`
+- `patches/v614-asr-rotation.py`
+- `patches/v615-transport-recovery.py`
+- `patches/v615-transport.py`
+- `patches/v616-bounded-audio.py`
+- `patches/v617-reduce-work.py`
+- `patches/v618-pip-containment.py`
+- `patches/v619-pip-state.py`
+- `patches/v62-seek.py`
+- `patches/v620-lifecycle-diagnostics.py`
+- `patches/v621-caption-window.py`
+- `patches/v621-storekit.py`
+- `patches/v622-caption-pages.py`
+- `patches/v622-stable-segments.py`
+- `patches/v623-quota-core.py`
+- `patches/v624-audio-meter.py`
+- `patches/v63-seek-generation.py`
+- `patches/v64-icon.py`
+- `patches/v65-localization.py`
+- `patches/v66-translation-progress.py`
+- `patches/v67-display-tail.py`
+- `patches/v68-input-bound.py`
+- `patches/v69-rolling.py`
+- `tests/PremiumProducts.storekit`
+- `tests/StoreKitTransactionTests.swift`
+- `tests/caption-acceptance-vi.md`
+- `tests/test_audio_backpressure_model.py`
+- `tests/test_audio_patches.py`
+- `tests/test_caption_pages_patch.py`
+- `tests/test_caption_window_patch.py`
+- `tests/test_pip_patch.py`
+- `tests/test_pip_state_patch.py`
+- `tests/test_stable_segments.py`
+
+ScanCode reference: https://github.com/aboutcode-org/scancode-toolkit. Detection is evidence, not legal clearance. Preserve upstream MIT declaration and obtain complete notices. No personal documents in public repository.
