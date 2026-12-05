@@ -135,6 +135,20 @@ jobs:
           assert "DEVELOPMENT_TEAM:" not in s
           p.write_text(s)
           PY
+      - name: Audit inherited identity references
+        working-directory: upstream/ios
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          findings = []
+          for p in Path(".").rglob("*"):
+              if p.suffix not in {".swift", ".plist", ".entitlements", ".yml"} or not p.is_file(): continue
+              for n, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
+                  if "com.martinfournier" in line:
+                      findings.append({"file": str(p), "line": n, "reference": line.strip()})
+          Path("../../identity-source-audit.json").write_text(json.dumps(findings, indent=2))
+          PY
       - name: Generate project
         working-directory: upstream/ios
         run: |
@@ -255,4 +269,5 @@ jobs:
             LICENSE-upstream
             privacy-audit.json
             identity-audit.json
+            identity-source-audit.json
           if-no-files-found: error
