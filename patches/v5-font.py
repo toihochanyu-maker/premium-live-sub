@@ -18,24 +18,20 @@ assert "1.3.0" in s
 s = s.replace("1.3.0", "1.4.0").replace('CURRENT_PROJECT_VERSION: "4"', 'CURRENT_PROJECT_VERSION: "5"').replace('CFBundleVersion: "4"', 'CFBundleVersion: "5"')
 p.write_text(s)
 
-# Independent subtitle readability preferences; no translation or timing changes.
-props = '''    @AppStorage("subtitleFit") private var subtitleFit = true
-    @AppStorage("subtitleSpacing") private var subtitleSpacing: Double = 2
-'''
+
+# Opacity-only experiment: preserve existing text sizing and layout.
+s = overlay.read_text()
+old = '''.fill(.ultraThinMaterial)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(Color.black.opacity(backgroundOpacity))
+                )'''
+assert s.count(old) == 1
+s = s.replace(old, '.fill(Color.black.opacity(min(1, max(0, backgroundOpacity))))', 1)
+s = s.replace('.shadow(color: .black.opacity(0.5), radius: 10, x: 0, y: 5)', '.shadow(color: .clear, radius: 0)', 1)
+overlay.write_text(s)
 for p in (overlay, settings):
     s = p.read_text()
-    anchor = '    @AppStorage("subtitleMode")'
-    assert s.count(anchor) == 1
-    s = s.replace(anchor, props + anchor, 1)
-    if p == overlay:
-        anchor = '.lineLimit(min(4, max(1, subtitleLines)))'
-        assert s.count(anchor) == 1
-        s = s.replace(anchor, anchor + '\n                        .minimumScaleFactor(subtitleFit ? 0.75 : 1.0)\n                        .lineSpacing(CGFloat(min(6, max(0, subtitleSpacing))))', 1)
-        anchor = '.foregroundColor(captionColor(originalColor))'
-        assert s.count(anchor) == 1
-        s = s.replace(anchor, anchor + '\n                            .minimumScaleFactor(subtitleFit ? 0.75 : 1.0)\n                            .lineSpacing(CGFloat(min(6, max(0, subtitleSpacing))))', 1)
-    else:
-        anchor = 'Toggle("Center subtitles", isOn: $subtitleCentered)'
-        assert s.count(anchor) == 1
-        s = s.replace(anchor, anchor + '\n                    Toggle("Tự co chữ vừa khung", isOn: $subtitleFit)\n                    Slider(value: $subtitleSpacing, in: 0...6, step: 1) { Text("Khoảng cách dòng") }\n                    Button("Khôi phục bố cục mặc định") { subtitleFit = true; subtitleSpacing = 2; subtitleLines = 3; subtitleCentered = false }', 1)
+    import re
+    s = re.sub(r'(@AppStorage\("backgroundOpacity"\) private var backgroundOpacity: Double = )\d+\.\d+', r'\g<1>0.20', s)
     p.write_text(s)
