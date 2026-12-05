@@ -42,3 +42,29 @@ jobs:
           p12-password: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
       - name: Verify distribution identity
         run: security find-identity -v -p codesigning | grep 'Apple Distribution'
+      - name: Download application distribution profile
+        id: profile0
+        uses: Apple-Actions/download-provisioning-profiles@v7
+        with:
+          bundle-id: com.premiumlivesub.app
+          profile-type: IOS_APP_STORE
+          issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+      - name: Verify application profile exists
+        env:
+          PROFILES: ${{ steps.profile0.outputs.profiles }}
+        run: jq -e 'length > 0' <<<"$PROFILES" >/dev/null
+      - name: Download broadcast extension distribution profile
+        id: profile1
+        uses: Apple-Actions/download-provisioning-profiles@v7
+        with:
+          bundle-id: com.premiumlivesub.app.LiveSubBroadcast
+          profile-type: IOS_APP_STORE
+          issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+      - name: Verify extension profile exists
+        env:
+          PROFILES: ${{ steps.profile1.outputs.profiles }}
+        run: jq -e 'length > 0' <<<"$PROFILES" >/dev/null
