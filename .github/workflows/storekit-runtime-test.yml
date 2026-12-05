@@ -2,7 +2,7 @@ name: StoreKit runtime tests
 on:
   push:
     branches: [feature/storekit-competitive-pricing]
-    paths: ['tests/**', 'patches/v623-quota-core.py', '.github/workflows/storekit-runtime-test.yml']
+    paths: ['tests/**', 'patches/v623-quota-core.py', 'patches/v621-storekit.py', '.github/workflows/storekit-runtime-test.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,23 @@ jobs:
           mkdir -p LiveSub/Views
           python3 patches/v623-quota-core.py
           cp LiveSub/Views/UsageLedger.swift Runtime/Tests/
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path('patches/v621-storekit.py').read_text()
+          store = source.split("store = r'''", 1)[1].split("'''", 1)[0]
+          Path('Runtime/Tests/PremiumStore.swift').write_text(store)
+          PY
+          cat > Runtime/Tests/PremiumStoreIntegrationTests.swift <<'SWIFT'
+          import XCTest
+          @MainActor final class PremiumStoreIntegrationTests: XCTestCase {
+              func testProductionProductIDsMatchAllowance() {
+                  XCTAssertEqual(Set(PremiumStore.productIDs).count, 6)
+                  for id in PremiumStore.productIDs {
+                      XCTAssertNotNil(SubscriptionAllowance.minutes(for: id))
+                  }
+              }
+          }
+          SWIFT
           cd Runtime
           printf 'import SwiftUI\n@main struct TestHost: App { var body: some Scene { WindowGroup { Text("StoreKit test host") } } }\n' > App/TestHost.swift
           cat > project.yml <<'YAML'
