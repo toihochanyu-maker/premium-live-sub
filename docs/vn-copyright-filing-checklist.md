@@ -18,3 +18,11 @@ Trạng thái: chuẩn bị, chưa đủ điều kiện xác nhận sẵn sàng 
 - [ ] Chủ dự án kiểm tra, ký, tự nộp và thanh toán theo cổng chính thức.
 
 Không thay đổi baseline, không tự nộp, không chi tiền. Tra cứu nhãn hiệu là quy trình riêng.
+
+## Bàn giao phần việc còn thiếu
+- [Mẫu chính thức của Chính phủ](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/08-bvhttdl-pl1.pdf): Mẫu 03 bắt đầu trang 14; phụ lục khai báo AI theo mục lục trang 2. Không dùng bản dự thảo Markdown thay tờ khai.
+- Dữ liệu điền: docs/copyright-form03-preparation.md; docs/copyright-ai-disclosure-preparation.md; docs/copyright-owner-confirmation-vi.md.
+- Cần chủ dự án xác nhận ngày hoàn thành, công bố, tác giả, căn cứ sở hữu, công cụ AI và đóng góp trực tiếp; ký riêng ngoài GitHub.
+- Cần xác minh thông báo MIT và phạm vi quyền upstream; thư dự thảo docs/upstream-permission-request.md chưa gửi.
+- Cần bản sao tác phẩm và ảnh thực tế; chứng cứ kỹ thuật không thay thế bản sao theo thủ tục.
+- Không coi hồ sơ đủ điều kiện nộp khi các mục này chưa hoàn thành. Không thay đổi baseline hoặc build lại.
