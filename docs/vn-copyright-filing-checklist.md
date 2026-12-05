@@ -26,3 +26,6 @@ Không thay đổi baseline, không tự nộp, không chi tiền. Tra cứu nh�
 - Cần xác minh thông báo MIT và phạm vi quyền upstream; thư dự thảo docs/upstream-permission-request.md chưa gửi.
 - Cần bản sao tác phẩm và ảnh thực tế; chứng cứ kỹ thuật không thay thế bản sao theo thủ tục.
 - Không coi hồ sơ đủ điều kiện nộp khi các mục này chưa hoàn thành. Không thay đổi baseline hoặc build lại.
+
+## Xử lý song song sau khi gửi Issue #1
+Yêu cầu xác minh đã được chủ dự án gửi tại https://github.com/martinfou/live-sub/issues/1. Không chờ phản hồi để chuẩn bị tờ khai, phụ lục AI, bản sao tác phẩm và chứng cứ đóng góp. Nếu không có phản hồi, đánh giá quyền dựa trên tuyên bố MIT tại revision đã ghim, thông báo bản quyền và phạm vi thành phần thực tế; im lặng không phải sự đồng ý mới. Không tự xác nhận đủ quyền khi chứng cứ chưa đủ. Không sửa hoặc build lại sản phẩm đã nghiệm thu. Chỉ chuyển sang phát hành sau khi hoàn tất điều kiện pháp lý và được chủ dự án duyệt.
