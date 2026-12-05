@@ -193,6 +193,22 @@ final class StoreKitTransactionTests: XCTestCase {
         }
     }
 
+    @MainActor func testCancellationRetainsPaidAccess() async throws {
+        let session = try SKTestSession(configurationFileNamed: "PremiumProducts")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.resetToDefaultState(); session.clearTransactions() }
+        let id = "com.premiumlivesub.basic.monthly"
+        try session.buyProduct(productIdentifier: id)
+        try await waitForEntitlement(id, expected: true)
+        let transaction = try XCTUnwrap(session.allTransactions().first(where: { $0.productIdentifier == id }))
+        try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
+        try await waitForEntitlement(id, expected: true)
+        try session.expireSubscription(productIdentifier: id)
+        try await waitForEntitlement(id, expected: false)
+    }
+
     private func waitForEntitlement(_ id: String, expected: Bool) async throws {
         var consecutive = 0
         for _ in 0..<60 {
