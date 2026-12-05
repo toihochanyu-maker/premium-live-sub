@@ -77,6 +77,16 @@ jobs:
               precondition(paid == 22200)
               let renewed = try meter.remaining(period: "2027-01", verifiedIDs: [])
               precondition(renewed == 1200)
+              let next = try meter.charge(seconds: 0.25, period: "2027-01", verifiedIDs: [])
+              precondition(next)
+              try meter.flush()
+              let reopened = UsageMeter(storage: storage)
+              let afterRestart = try reopened.remaining(period: "2027-01", verifiedIDs: [])
+              precondition(afterRestart == 1199.75)
+              let rollback = try reopened.remaining(period: "2026-12", verifiedIDs: [])
+              precondition(rollback == afterRestart)
+              let invalid = try reopened.charge(seconds: .infinity, period: "2027-01", verifiedIDs: [])
+              precondition(!invalid)
           }
           try MainActor.assumeIsolated { try testMeter() }
           print("Quota, storage, subscription mapping and buffered meter checks passed")
