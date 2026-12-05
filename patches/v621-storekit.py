@@ -330,3 +330,29 @@ for old, new in [("I'm hearing", "Ngôn ngữ nguồn"), ("Subtitles in", "Ngôn
     for prefix in ("Text(", "Label(", "Picker(", "Section(", "Button(", "Toggle("):
         s = s.replace(prefix + '"' + old + '"', prefix + '"' + new + '"')
 p.write_text(s)
+
+# Expand live language catalog with Apple Speech locales, preserving existing defaults.
+p = Path("LiveSub/Translation/TranslationManager.swift")
+s = p.read_text()
+anchor = "public static let supportedLanguages: [AppLanguage] = ["
+assert s.count(anchor) == 1
+s = s.replace(anchor, "private static let baselineLanguages: [AppLanguage] = [", 1)
+s = "import Speech\n" + s
+anchor = "    // MARK: Persisted settings"
+assert anchor in s
+s = s.replace(anchor, '''    public static let supportedLanguages: [AppLanguage] = {
+        var result = baselineLanguages
+        let known = Set(result.map { $0.code })
+        // Only add speech locales whose translation language is already supported by the baseline.
+        let supported = Set(result.map { $0.langCode })
+        for locale in SFSpeechRecognizer.supportedLocales().sorted(by: { $0.identifier < $1.identifier }) {
+            let code = locale.identifier.replacingOccurrences(of: "_", with: "-")
+            guard !known.contains(code), let lang = locale.languageCode, supported.contains(lang) else { continue }
+            guard !result.contains(where: { $0.code == code }) else { continue }
+            result.append(AppLanguage(code: code, langCode: lang, name: Locale.current.localizedString(forIdentifier: locale.identifier) ?? code, flag: ""))
+        }
+        return result
+    }()
+
+''' + anchor, 1)
+p.write_text(s)
