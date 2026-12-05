@@ -1,0 +1,18 @@
+name: Commerce workflow lint
+on:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['.github/workflows/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check release automation
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color .github/workflows/prepare-store-metadata.yml .github/workflows/storekit-runtime-test.yml .github/workflows/commerce-workflow-lint.yml
