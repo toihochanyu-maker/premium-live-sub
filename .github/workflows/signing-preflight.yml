@@ -22,7 +22,15 @@ jobs:
           missing=0
           for name in CERT PASSWORD KEY ISSUER KEY_ID; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing signing configuration: $name"
+              case "$name" in
+                CERT) setting=APPSTORE_CERTIFICATES_FILE_BASE64;;
+                PASSWORD) setting=APPSTORE_CERTIFICATES_PASSWORD;;
+                KEY) setting=APPSTORE_API_PRIVATE_KEY;;
+                ISSUER) setting=APPSTORE_ISSUER_ID;;
+                KEY_ID) setting=APPSTORE_API_KEY_ID;;
+              esac
+              echo "::error::Missing repository setting: $setting"
+              echo "- Missing: $setting" >> "$GITHUB_STEP_SUMMARY"
               missing=1
             fi
           done
