@@ -1,0 +1,55 @@
+name: StoreKit runtime tests
+on:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['tests/**', '.github/workflows/storekit-runtime-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Generate isolated test project
+        run: |
+          mkdir -p Runtime/App Runtime/Tests
+          cp tests/StoreKitTransactionTests.swift tests/PremiumProducts.storekit Runtime/Tests/
+          cd Runtime
+          printf 'import SwiftUI\n@main struct TestHost: App { var body: some Scene { WindowGroup { Text("StoreKit test host") } } }\n' > App/TestHost.swift
+          cat > project.yml <<'YAML'
+          name: StoreKitRuntime
+          options:
+            bundleIdPrefix: com.premiumlivesub.testing
+            deploymentTarget:
+              iOS: "17.0"
+          settings:
+            GENERATE_INFOPLIST_FILE: YES
+          targets:
+            TestHost:
+              type: application
+              platform: iOS
+              sources: [App]
+              scheme:
+                testTargets: [RuntimeTests]
+                storeKitConfiguration: Tests/PremiumProducts.storekit
+            RuntimeTests:
+              type: bundle.unit-test
+              platform: iOS
+              sources: [Tests]
+              dependencies:
+                - target: TestHost
+          YAML
+          xcodegen generate
+      - name: Run transaction tests
+        run: |
+          cd Runtime
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          xcodebuild test -scheme TestHost -destination "platform=iOS Simulator,id=$DEVICE" -parallel-testing-enabled NO -resultBundlePath Results.xcresult CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storekit-runtime-results
+          path: Runtime/Results.xcresult
