@@ -18,3 +18,6 @@ References: https://github.com/Apple-Actions/download-provisioning-profiles and 
 
 ## Reusable bootstrap option
 Apple-Actions/download-provisioning-profiles provides scripts/setup.sh and scripts/generate-export-options.sh. Review the pinned upstream script before execution. Supply both app and extension bundle IDs and names, confirm required capabilities, and generate ExportOptions.plist mapping both profiles. Run only after enrollment and explicit credential setup; never commit .p8 or .p12 files. The download action alone does not create profiles. Reference: https://github.com/Apple-Actions/download-provisioning-profiles
+
+## Owner-selected brand and enrollment handoff (2026-12-05)
+Brand: Enkiupi. App name remains Premium Live Sub. Owner intends to purchase Apple Developer membership; enrollment and payment not yet confirmed. Individual enrollment uses legal personal name for seller/developer display; do not assume Enkiupi is an approved organization or seller name. Keep brand as marketing identity pending name availability and applicable rights. No app assets, identifiers, source, pricing or build changes authorized by this branding decision. Prepare paperwork only; copyright filing remains first, no upload or submission until owner approval and release gates satisfied. Never request Apple ID password or OTP.
