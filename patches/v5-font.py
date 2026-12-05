@@ -35,3 +35,10 @@ for p in (overlay, settings):
     import re
     s = re.sub(r'(@AppStorage\("backgroundOpacity"\) private var backgroundOpacity: Double = )\d+\.\d+', r'\g<1>0.20', s)
     p.write_text(s)
+
+# Zero-background mode: hide decorative chrome only, keep text pipeline intact.
+s = overlay.read_text()
+s = s.replace('.strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8)', '.strokeBorder(Color.white.opacity(backgroundOpacity <= 0.01 ? 0 : 0.18), lineWidth: 0.8)')
+s = s.replace('.padding(.top, 6)', '.padding(.top, 6)\n                    .opacity(backgroundOpacity <= 0.01 ? 0 : 1)', 1)
+s = s.replace('.foregroundColor(captionColor(subtitleMode == "original" ? originalColor : subtitleColor))', '.foregroundColor(captionColor(subtitleMode == "original" ? originalColor : subtitleColor))\n                        .shadow(color: .black, radius: 1, x: 0, y: 1)', 1)
+overlay.write_text(s)
