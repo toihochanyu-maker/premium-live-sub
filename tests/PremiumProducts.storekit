@@ -1,0 +1,156 @@
+{
+  "identifier": "1001",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "vi_VN",
+    "_storefront": "VNM",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "1000",
+      "localizations": [],
+      "name": "Premium",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "499000",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "100",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "3000 minutes per month",
+              "displayName": "MAX monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.premiumlivesub.max.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "max-monthly",
+          "subscriptionGroupID": "1000",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4990000",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "101",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "3000 minutes per month",
+              "displayName": "MAX yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.premiumlivesub.max.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "max-yearly",
+          "subscriptionGroupID": "1000",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "249000",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "102",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "1200 minutes per month",
+              "displayName": "PRO monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.premiumlivesub.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "pro-monthly",
+          "subscriptionGroupID": "1000",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2490000",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "103",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "1200 minutes per month",
+              "displayName": "PRO yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.premiumlivesub.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "pro-yearly",
+          "subscriptionGroupID": "1000",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "99000",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "104",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "400 minutes per month",
+              "displayName": "BASIC monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.premiumlivesub.basic.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "basic-monthly",
+          "subscriptionGroupID": "1000",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "999000",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "105",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "400 minutes per month",
+              "displayName": "BASIC yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.premiumlivesub.basic.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "basic-yearly",
+          "subscriptionGroupID": "1000",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
