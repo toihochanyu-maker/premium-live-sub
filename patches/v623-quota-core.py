@@ -90,9 +90,10 @@ final class UsageMeter {
         var ledger = try ledger(for: period)
         let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
         guard ledger.consume(seconds: seconds, limitMinutes: limit) else { return false }
+        // Persist before acknowledging usage; a failed write must not mutate the cache.
+        try storage.save(ledger)
         cachedLedger = ledger
-        dirtySeconds += seconds
-        if dirtySeconds >= 1 { try flush() }
+        dirtySeconds = 0
         return true
     }
 }
