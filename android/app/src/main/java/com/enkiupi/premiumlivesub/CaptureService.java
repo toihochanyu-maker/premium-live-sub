@@ -34,7 +34,6 @@ public class CaptureService extends Service {
  NotificationManager nm=getSystemService(NotificationManager.class);
  nm.createNotificationChannel(new NotificationChannel("capture","Live Sub capture",NotificationManager.IMPORTANCE_LOW));
  PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,CaptureService.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE);
- if("stop".equals(i.getAction())){stopSelf();return START_NOT_STICKY;}
  startForeground(7,new Notification.Builder(this,"capture").setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle("Premium Live Sub").setContentText("Đang kiểm tra thu âm").addAction(new Notification.Action.Builder(null,"Dừng",stop).build()).build(),android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
  try{
  projection=getSystemService(MediaProjectionManager.class).getMediaProjection(i.getIntExtra("code",0),i.getParcelableExtra("data"));
@@ -43,7 +42,7 @@ public class CaptureService extends Service {
  translator=com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage("zh").setTargetLanguage("vi").build());
  translator.downloadModelIfNeeded().addOnSuccessListener(v->{if(!active)return;try{
  capture=new PlaybackCapture(projection);
- capture.start((pcm,n)->{if(recognizer==null)recognizer=new StreamingRecognizer(getAssets());String text=recognizer.accept(pcm,n);if(!text.isEmpty())main.post(()->translate(text));});
+ capture.start((pcm,n)->{try{if(recognizer==null)recognizer=new StreamingRecognizer(getAssets());String text=recognizer.accept(pcm,n);if(!text.isEmpty())main.post(()->translate(text));}catch(RuntimeException | LinkageError e){android.util.Log.e("PremiumCapture","Recognition failed",e);main.post(()->stopSelf());throw new IllegalStateException("Recognition failed",e);}});
  }catch(RuntimeException e){android.util.Log.e("PremiumCapture","Start failed",e);stopSelf();}}).addOnFailureListener(e->{if(active)stopSelf();});
  }catch(RuntimeException e){android.util.Log.e("PremiumCapture","Capture failed",e);stopSelf();}
  return START_NOT_STICKY;
