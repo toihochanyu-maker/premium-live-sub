@@ -54,7 +54,32 @@ jobs:
           precondition(SubscriptionAllowance.effectiveLimit(verifiedIDs: [], freeMinutes: 20) == 20)
           precondition(SubscriptionAllowance.effectiveLimit(verifiedIDs: ["unknown"], freeMinutes: 20) == 20)
           precondition(SubscriptionAllowance.effectiveLimit(verifiedIDs: ["com.premiumlivesub.basic.monthly", "com.premiumlivesub.max.yearly"], freeMinutes: 20) == 3000)
-          print("Quota, storage and subscription mapping checks passed")
+          @MainActor func testMeter() throws {
+              let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+              defer { try? FileManager.default.removeItem(at: dir) }
+              let storage = UsageLedgerStorage(url: dir.appendingPathComponent("usage.json"))
+              let meter = UsageMeter(storage: storage)
+              let period = "2026-12"
+              for _ in 0..<4 {
+                  let accepted = try meter.charge(seconds: 0.125, period: period, verifiedIDs: [])
+                  precondition(accepted)
+              }
+              let remaining = try meter.remaining(period: period, verifiedIDs: [])
+              precondition(remaining == 1799.5)
+              try meter.flush()
+              let restored = try storage.load(period: period)
+              precondition(restored.usedSeconds == 0.5)
+              let accepted = try meter.charge(seconds: 1799.5, period: period, verifiedIDs: [])
+              precondition(accepted)
+              let denied = try meter.charge(seconds: 0.125, period: period, verifiedIDs: [])
+              precondition(!denied)
+              let paid = try meter.remaining(period: period, verifiedIDs: ["com.premiumlivesub.basic.monthly"])
+              precondition(paid == 22200)
+              let renewed = try meter.remaining(period: "2027-01", verifiedIDs: [])
+              precondition(renewed == 1200)
+          }
+          try MainActor.assumeIsolated { try testMeter() }
+          print("Quota, storage, subscription mapping and buffered meter checks passed")
           SWIFT
           swiftc LiveSub/Views/UsageLedger.swift main.swift -o quota-test
           ./quota-test
