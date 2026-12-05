@@ -9,7 +9,6 @@ permissions:
 concurrency:
   group: storekit-runtime-${{ github.ref }}
   cancel-in-progress: false
-  queue: max
 jobs:
   runtime:
     runs-on: macos-15
