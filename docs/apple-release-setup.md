@@ -1,0 +1,17 @@
+# Apple release setup
+
+Reference: https://github.com/Apple-Actions/Example-iOS/blob/main/.github/workflows/build-ios-app.yml (MIT).
+
+## Before enrollment
+- Preserve stable translation build and pricing. StoreKit simulator run 47473890109: 17 tests passed. Privacy build run 47474162707: both variants passed.
+- Complete privacy disclosures, support contact and device acceptance. Unsigned builds are not distribution builds.
+
+## After enrollment
+1. Confirm Team ID and register the app and broadcast extension identifiers (proposed com.premiumlivesub.app and com.premiumlivesub.app.LiveSubBroadcast). Verify capabilities against actual entitlements.
+2. Create App Store Connect app record and distribution certificate and profiles for both targets.
+3. Configure repository variables APPSTORE_ISSUER_ID and APPSTORE_API_KEY_ID; secrets APPSTORE_API_PRIVATE_KEY, APPSTORE_CERTIFICATES_FILE_BASE64 and APPSTORE_CERTIFICATES_PASSWORD. Never commit credentials.
+4. Run signing-preflight.yml. Use Apple-Actions/import-codesign-certs and download-provisioning-profiles, then archive/export with Xcode. Match both profile names to export options. Verify signed app and extension.
+5. Verify actual iPhone behavior, Sandbox subscriptions and release quota switches before submission.
+6. Upload signed build to App Store Connect. TestFlight group distribution is optional; direct App Review is preferred. Do not automatically submit beta review or publish.
+
+References: https://github.com/Apple-Actions/download-provisioning-profiles and https://github.com/Apple-Actions/upload-testflight-build/blob/main/README.md . The latter defaults to TestFlight metadata processing; do not enable groups or invent export compliance answers. Actual signing/upload remains blocked until credentials and membership are available.
