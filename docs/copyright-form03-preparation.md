@@ -14,3 +14,10 @@ Thủ tục cấp mới: https://vpcp.dichvucong.gov.vn/p/home/dvc-tthc-thu-tuc-
 - Thông tin định danh, liên hệ, chữ ký: điền riêng ngoài GitHub.
 
 Đây là phiếu chuẩn bị dữ liệu, không thay thế mẫu chính thức. Cổng dịch vụ công liệt kê một bản sao tác phẩm khi nộp điện tử, hai bản nếu nộp giấy; kiểm tra yêu cầu cụ thể trước khi gửi. Không nộp hồ sơ cho đến khi xác minh quyền và phạm vi tác phẩm.
+
+## Đối chiếu biểu mẫu chính thức (05/12/2026)
+- Mẫu 03: trang 14–18 của PDF chính thức; phụ lục AI: trang 63–64.
+- Mục mã nguồn mở: Có sử dụng LiveSub, https://github.com/martinfou/live-sub ; revision a0a1af0b124e852150c4e39864d8770e632b2e1d. README tuyên bố MIT; chưa xác minh đầy đủ thông báo quyền tác giả. Danh mục này chưa đầy đủ cho đến khi đối chiếu thành phần thực tế.
+- Mục AI: Có sử dụng; tên hệ thống và vai trò cụ thể cần chủ dự án xác nhận. Phụ lục phải phân biệt nội dung người sáng tạo trực tiếp và nội dung AI tạo, công đoạn sử dụng, câu lệnh thực tế và nguồn câu lệnh. Lưu chứng cứ theo quy định được dẫn tại trang 64; không tự tạo lịch sử prompt.
+- Mục tác phẩm phái sinh: đối chiếu LiveSub; danh tính tác giả và chủ sở hữu gốc chưa xác minh, không suy diễn từ tên tài khoản GitHub.
+- Không ký cam đoan trước khi xác định phạm vi quyền và đóng góp thực tế. Không thay đổi ứng dụng.
