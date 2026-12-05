@@ -27,6 +27,11 @@ jobs:
           cp -R marketing/support-site release/support-site
           test -s release/support-site/index.html
           test -s release/terms-draft-vi.md
+      - name: Check local support site links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress 'release/support-site/**/*.html'
+          fail: true
       - uses: actions/upload-artifact@v4
         with:
           name: PremiumLiveSub-store-drafts
