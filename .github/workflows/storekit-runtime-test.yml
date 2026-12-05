@@ -44,6 +44,10 @@ jobs:
                   await store.updateEntitlements()
                   XCTAssertTrue(store.activeProductIDs.contains(id))
                   XCTAssertTrue(store.hasPremium)
+                  try session.expireSubscription(productIdentifier: id)
+                  await store.updateEntitlements()
+                  XCTAssertFalse(store.activeProductIDs.contains(id))
+                  XCTAssertFalse(store.hasPremium)
               }
               func testProductionProductIDsMatchAllowance() {
                   XCTAssertEqual(Set(PremiumStore.productIDs).count, 6)
