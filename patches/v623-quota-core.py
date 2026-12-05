@@ -59,6 +59,20 @@ enum SubscriptionAllowance {
 @MainActor
 final class UsageMeter {
     private let storage: UsageLedgerStorage
+    private var cachedLedger: UsageLedger?
+    private var dirtySeconds = 0.0
+    private func ledger(for period: String) throws -> UsageLedger {
+        if let cached = cachedLedger, period <= cached.period { return cached }
+        try flush()
+        let loaded = try storage.load(period: period)
+        cachedLedger = loaded
+        return loaded
+    }
+    func flush() throws {
+        guard dirtySeconds > 0, let cached = cachedLedger else { return }
+        try storage.save(cached)
+        dirtySeconds = 0
+    }
     init(storage: UsageLedgerStorage) { self.storage = storage }
     static let shared = UsageMeter(storage: UsageLedgerStorage(url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PremiumLiveSub/usage.json")))
     static func currentPeriod(now: Date = Date()) -> String {
@@ -68,15 +82,17 @@ final class UsageMeter {
         return String(format: "%04d-%02d", parts.year!, parts.month!)
     }
     func remaining(period: String, verifiedIDs: Set<String>) throws -> Double {
-        let ledger = try storage.load(period: period)
+        let ledger = try ledger(for: period)
         let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
         return ledger.remaining(limitMinutes: limit)
     }
     func charge(seconds: Double, period: String, verifiedIDs: Set<String>) throws -> Bool {
-        var ledger = try storage.load(period: period)
+        var ledger = try ledger(for: period)
         let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
         guard ledger.consume(seconds: seconds, limitMinutes: limit) else { return false }
-        try storage.save(ledger)
+        cachedLedger = ledger
+        dirtySeconds += seconds
+        if dirtySeconds >= 1 { try flush() }
         return true
     }
 }
