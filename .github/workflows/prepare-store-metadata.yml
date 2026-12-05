@@ -2,7 +2,7 @@ name: Prepare App Store metadata
 on:
   workflow_dispatch:
   push:
-    branches: [dev/v2-skills]
+    branches: [dev/v2-skills, feature/storekit-competitive-pricing]
     paths:
       - 'marketing/**'
       - '.github/workflows/prepare-store-metadata.yml'
