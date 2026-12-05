@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -15,10 +16,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Enable emulator hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Cache speech model
+        uses: actions/cache@v4
+        with:
+          path: android/app/src/main/assets/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20
+          key: sherpa-zh-en-2023-02-20-int8-v1
       - name: Download streaming model
         run: |
           set -euo pipefail
           model=sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20
+          if test -s "android/app/src/main/assets/$model/tokens.txt" && test -s "android/app/src/main/assets/$model/encoder-epoch-99-avg-1.int8.onnx" && test -s "android/app/src/main/assets/$model/decoder-epoch-99-avg-1.onnx" && test -s "android/app/src/main/assets/$model/joiner-epoch-99-avg-1.int8.onnx"; then exit 0; fi
           curl -fL --retry 3 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$model.tar.bz2" -o /tmp/model.tar.bz2
           tar -xjf /tmp/model.tar.bz2 -C /tmp
           dest="android/app/src/main/assets/$model"
