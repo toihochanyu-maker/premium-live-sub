@@ -148,12 +148,23 @@ jobs:
           for p in sorted(bundle.rglob("PrivacyInfo.xcprivacy")):
               with p.open("rb") as f: data = plistlib.load(f)
               report["bundled_manifests"].append({"file": str(p.relative_to(bundle)), "keys": sorted(data), "required_reasons": data.get("NSPrivacyAccessedAPITypes", [])})
+          categories = {"UserDefaults": r"\bUserDefaults\b|@AppStorage", "SystemBootTime": r"systemUptime|mach_absolute_time", "DiskSpace": r"volumeAvailableCapacity|systemFreeSize|statfs", "FileTimestamp": r"creationDate|modificationDate|contentModificationDate", "ActiveKeyboards": r"activeInputModes"}
+          report["required_reason_candidates"] = []
+          for p in sorted(root.rglob("*.swift")):
+              if "build" in p.parts: continue
+              for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
+                  for category, regex in categories.items():
+                      if re.search(regex, line):
+                          report["required_reason_candidates"].append({"file": str(p.relative_to(root)), "line": i, "category": category})
           report["required_reason_review"] = "Verify each executable and extension separately against Apple documentation."
           pathlib.Path("privacy-audit.json").write_text(json.dumps(report, indent=2))
           import os
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write("## Privacy audit (static evidence only)\n\n")
               f.write(f"- Source signals: {len(report['matches'])}\n- Bundled manifests: {len(report['bundled_manifests'])}\n")
+              for category in categories:
+                  count = sum(x["category"] == category for x in report["required_reason_candidates"])
+                  f.write(f"- Required reason candidate {category}: {count} occurrences\n")
               for manifest in report["bundled_manifests"]:
                   f.write(f"- Manifest: {manifest['file']}\n")
               if not report["bundled_manifests"]:
