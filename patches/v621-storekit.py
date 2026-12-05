@@ -109,6 +109,14 @@ final class PremiumStore: ObservableObject {
     }
 
     var hasPremium: Bool { !activeProductIDs.isEmpty }
+    var remainingLabel: String {
+        do {
+            let seconds = try UsageMeter.shared.remaining(period: UsageMeter.currentPeriod(), verifiedIDs: activeProductIDs)
+            return "Còn \(Int(seconds / 60)) phút"
+        } catch {
+            return "Không đọc được hạn mức"
+        }
+    }
     var allowanceLabel: String {
         if let minutes = activeProductIDs.compactMap({ SubscriptionAllowance.minutes(for: $0) }).max() {
             return "\(minutes) phút/tháng"
@@ -130,6 +138,7 @@ struct PremiumPlansView: View {
         Form {
             Section {
                 Text(store.allowanceLabel).font(.headline)
+                Text(store.remainingLabel).font(.subheadline)
                 Label(store.hasPremium ? "Premium is active" : "Choose a plan",
                       systemImage: store.hasPremium ? "checkmark.seal.fill" : "crown.fill")
                     .font(.headline)
