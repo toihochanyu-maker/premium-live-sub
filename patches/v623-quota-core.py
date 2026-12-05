@@ -60,6 +60,11 @@ enum SubscriptionAllowance {
 final class UsageMeter {
     private let storage: UsageLedgerStorage
     init(storage: UsageLedgerStorage) { self.storage = storage }
+    func remaining(period: String, verifiedIDs: Set<String>) throws -> Double {
+        let ledger = try storage.load(period: period)
+        let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
+        return ledger.remaining(limitMinutes: limit)
+    }
     func charge(seconds: Double, period: String, verifiedIDs: Set<String>) throws -> Bool {
         var ledger = try storage.load(period: period)
         let limit = SubscriptionAllowance.effectiveLimit(verifiedIDs: verifiedIDs, freeMinutes: ledger.freeMinutes)
