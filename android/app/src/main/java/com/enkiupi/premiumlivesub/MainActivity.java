@@ -44,7 +44,8 @@ public class MainActivity extends Activity {
  public void beforeTextChanged(CharSequence s,int st,int c,int a){}
  public void onTextChanged(CharSequence s,int st,int before,int count){schedule.run();}
  public void afterTextChanged(android.text.Editable e){}
- });setContentView(root);}
+ });Button captureButton=new Button(this);captureButton.setText("Kiểm tra thu âm nội bộ");root.addView(captureButton);captureButton.setOnClickListener(v->{if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},42);return;}startActivityForResult(getSystemService(android.media.projection.MediaProjectionManager.class).createScreenCaptureIntent(),43);});setContentView(root);}
+ @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==43&&result==RESULT_OK&&data!=null)startForegroundService(new Intent(this,CaptureService.class).putExtra("code",result).putExtra("data",data));}
  void showOverlay(){if(overlay!=null)return; overlay=new TextView(this);overlay.setText(latestCaption);overlay.setTextColor(Color.WHITE);overlay.setTextSize(18);overlay.setShadowLayer(3,0,1,Color.BLACK);overlay.setPadding(16,8,16,8);overlay.setBackgroundColor(Color.argb(opacity*255/100,0,0,0));
  WindowManager.LayoutParams p=new WindowManager.LayoutParams(-2,-2,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);p.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;p.y=100;wm.addView(overlay,p);}
  void removeOverlay(){if(overlay!=null){wm.removeView(overlay);overlay=null;}}
