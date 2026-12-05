@@ -1,5 +1,6 @@
 from pathlib import Path
 import argparse
+import json
 
 DATA = {
     "vi": {
@@ -16,6 +17,10 @@ DATA = {
     }
 }
 
+# Keep Vietnamese storefront metadata in one source of truth.
+vi = json.loads(Path(__file__).with_name("app-store-vi.json").read_text(encoding="utf-8"))
+DATA["vi"] = {key: vi[key] for key in ("name", "subtitle", "keywords", "description", "promotional_text")}
+
 def validate(data):
     for locale, fields in data.items():
         for field, limit in {"name":30,"subtitle":30,"keywords":100,"description":4000}.items():
@@ -23,6 +28,8 @@ def validate(data):
             length = len(value.encode("utf-8")) if field == "keywords" else len(value)
             if not value.strip() or length > limit:
                 raise ValueError(f"{locale}/{field}: {length}/{limit}")
+        if "promotional_text" in fields and not 0 < len(fields["promotional_text"]) <= 170:
+            raise ValueError(f"{locale}/promotional_text exceeds limit or is empty")
         if len(fields["name"]) < 2:
             raise ValueError("Name too short")
 
