@@ -181,5 +181,5 @@ p = Path("LiveSub/Views/ContentView.swift")
 s = p.read_text()
 marker = "                actionsSection"
 assert marker in s
-s = s.replace(marker, marker + '\n                NavigationLink("Gói Premium") { PremiumPlansView() }', 1)
+s = s.replace(marker, marker + '\n                NavigationLink("Gói Premium") { PremiumPlansView() }.task { await PremiumStore.shared.refresh() }', 1)
 p.write_text(s)
