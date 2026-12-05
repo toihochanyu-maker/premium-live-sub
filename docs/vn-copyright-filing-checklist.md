@@ -1,0 +1,20 @@
+# Premium Live Sub — hồ sơ đăng ký quyền tác giả
+
+Trạng thái: chuẩn bị, chưa đủ điều kiện xác nhận sẵn sàng nộp.
+
+## Nguồn chính thức
+- Mẫu hiện hành: Thông tư 08/2026/TT-BVHTTDL: https://cov.gov.vn/tin-tuc/thong-bao-ve-viec-ap-dung-thong-tu-quy-dinh-cac-mau-van-ban-trong-hoat-dong-dang-ky-quyen-tac-gia-quyen-lien-quan-168898.html
+- Hướng dẫn nộp trực tuyến, thanh toán, nhận kết quả: https://cov.gov.vn/quyen-tac-gia-quyen-lien-quan/bo-tai-lieu-huong-dan-thu-tuc-hanh-chinh-ve-dang-ky-quyen-tac-gia-quyen-lien-quan-171084.html
+- Đối chiếu Nghị định 134/2026/NĐ-CP trước khi chốt thành phần hồ sơ.
+
+## Checklist bàn giao
+- [x] Khóa baseline 6a46cd5cfc7a8849b11d4231fbae0ebfb81341d4.
+- [x] ScanCode run 47484133617 hoàn thành; artifact 15917661636.
+- [ ] Xác minh quyền sử dụng upstream, thông báo bản quyền, thành phần thực tế sau patch và trong IPA.
+- [ ] Xác nhận đóng góp sáng tạo của con người, tác giả/chủ sở hữu và tình trạng công bố; không mặc định toàn bộ upstream thuộc người nộp.
+- [ ] Tải và đọc mẫu chính thức, xác định đúng mẫu chương trình máy tính và thành phần bản sao theo quy định hiện hành.
+- [ ] Hoàn thiện bản mô tả, ảnh thật, bản sao tác phẩm và tài liệu quyền sở hữu.
+- [ ] Đóng gói riêng tư, kiểm tra không có secret; không đưa CCCD/chữ ký lên GitHub.
+- [ ] Chủ dự án kiểm tra, ký, tự nộp và thanh toán theo cổng chính thức.
+
+Không thay đổi baseline, không tự nộp, không chi tiền. Tra cứu nhãn hiệu là quy trình riêng.
