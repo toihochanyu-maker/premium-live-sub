@@ -15,6 +15,10 @@ permissions:
 jobs:
   build:
     runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        quota: ['0', '1']
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -91,6 +95,8 @@ jobs:
         working-directory: upstream/ios
         run: python3 ../../patches/v622-stable-segments.py
       - name: Add StoreKit 2 subscriptions
+        env:
+          PREMIUM_QUOTA_QA: ${{ matrix.quota }}
         working-directory: upstream/ios
         run: |
           python3 ../../patches/v623-quota-core.py
@@ -180,7 +186,7 @@ jobs:
           if [ -f upstream/LICENSE ]; then cp upstream/LICENSE LICENSE-upstream; else cp upstream/README.md LICENSE-upstream; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: PremiumLiveSub-V6.20-Logo-unsigned
+          name: PremiumLiveSub-V6.20-Logo-unsigned-quota-${{ matrix.quota }}
           path: |
             PremiumLiveSub-V6.20-Logo.ipa
             upstream-sha.txt
