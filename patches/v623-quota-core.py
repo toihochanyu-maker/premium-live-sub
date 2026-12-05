@@ -43,4 +43,17 @@ struct UsageLedgerStorage {
         try JSONEncoder().encode(ledger).write(to: url, options: .atomic)
     }
 }
+enum SubscriptionAllowance {
+    static func minutes(for productID: String) -> Int? {
+        switch productID {
+        case "com.premiumlivesub.basic.monthly", "com.premiumlivesub.basic.yearly": return 400
+        case "com.premiumlivesub.pro.monthly", "com.premiumlivesub.pro.yearly": return 1200
+        case "com.premiumlivesub.max.monthly", "com.premiumlivesub.max.yearly": return 3000
+        default: return nil
+        }
+    }
+    static func effectiveLimit(verifiedIDs: Set<String>, freeMinutes: Int) -> Int {
+        verifiedIDs.compactMap { minutes(for: $0) }.max() ?? freeMinutes
+    }
+}
 ''')
