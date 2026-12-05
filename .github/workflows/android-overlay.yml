@@ -32,3 +32,17 @@ jobs:
         with:
           name: android-overlay-debug
           path: android/app/build/outputs/apk/debug/*.apk
+      - name: Android launch smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n com.enkiupi.premiumlivesub/.MainActivity
+            sleep 8
+            adb shell pidof com.enkiupi.premiumlivesub
+            adb logcat -d -s AndroidRuntime:E > /tmp/android-crash.log
+            cat /tmp/android-crash.log
+            if grep -q 'FATAL EXCEPTION' /tmp/android-crash.log; then exit 1; fi
