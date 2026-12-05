@@ -15,6 +15,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Download streaming model
+        run: |
+          set -euo pipefail
+          model=sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20
+          curl -fL --retry 3 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$model.tar.bz2" -o /tmp/model.tar.bz2
+          tar -xjf /tmp/model.tar.bz2 -C /tmp
+          dest="android/app/src/main/assets/$model"
+          mkdir -p "$dest"
+          for f in decoder-epoch-99-avg-1.onnx encoder-epoch-99-avg-1.int8.onnx joiner-epoch-99-avg-1.int8.onnx tokens.txt; do
+            test -s "/tmp/$model/$f"
+            cp "/tmp/$model/$f" "$dest/"
+          done
       - run: gradle -p android :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
