@@ -25,7 +25,21 @@ PY
 META=$(bounded 120 xcrun simctl list devices available -j)
 read -r TYPE RUNTIME <<< "$(printf '%s' "$META" | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["deviceTypeIdentifier"]+" "+k for k,v in d.items() for x in v if x["udid"]==sys.argv[1]))' "$DEVICE")"
 DEVICE=$(bounded 90 xcrun simctl create "Premium QA ${GITHUB_RUN_ID:-local}-$$" "$TYPE" "$RUNTIME")
-trap 'bounded 30 xcrun simctl shutdown "$DEVICE" || true; bounded 30 xcrun simctl delete "$DEVICE" || true' EXIT
+cleanup() {
+  local rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "Simulator QA failed (exit $rc); collecting host diagnostics" >&2
+    bounded 10 xcodebuild -version || true
+    bounded 10 df -h "$HOME" || true
+    bounded 10 vm_stat || true
+    bounded 10 ps -axo pid,pcpu,pmem,comm | sort -k2,2nr | head -25 || true
+    bounded 15 xcrun simctl list devices booted || true
+  fi
+  bounded 30 xcrun simctl shutdown "$DEVICE" || true
+  bounded 30 xcrun simctl delete "$DEVICE" || true
+  return "$rc"
+}
+trap cleanup EXIT
 bounded 360 xcrun simctl bootstatus "$DEVICE" -b
 bounded 180 xcrun simctl install "$DEVICE" "$APP"
 bounded 60 xcrun simctl launch --terminate-running-process "$DEVICE" "$ID"
