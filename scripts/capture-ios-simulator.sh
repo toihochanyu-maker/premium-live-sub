@@ -21,21 +21,13 @@ except subprocess.TimeoutExpired:
     sys.exit(124)
 PY
 }
-bounded 60 xcrun simctl boot "$DEVICE" 2>/dev/null || true
-if ! bounded 180 xcrun simctl bootstatus "$DEVICE" -b; then
-  bounded 60 xcrun simctl shutdown "$DEVICE" || true
-  bounded 60 xcrun simctl boot "$DEVICE"
-  bounded 180 xcrun simctl bootstatus "$DEVICE" -b
-fi
-# Do not block launch evidence on cosmetic status-bar overrides.
-if ! bounded 90 xcrun simctl install "$DEVICE" "$APP"; then
-  echo "Install failed; retry on an isolated simulator"
-  read -r TYPE RUNTIME < <(bounded 30 xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["deviceTypeIdentifier"]+" "+k for k,v in d.items() for x in v if x["udid"]==sys.argv[1]))' "$DEVICE")
-  DEVICE=$(bounded 60 xcrun simctl create "Premium QA ${GITHUB_RUN_ID:-local}" "$TYPE" "$RUNTIME")
-  trap 'bounded 30 xcrun simctl shutdown "$DEVICE" || true; bounded 30 xcrun simctl delete "$DEVICE" || true' EXIT
-  bounded 180 xcrun simctl bootstatus "$DEVICE" -b
-  bounded 90 xcrun simctl install "$DEVICE" "$APP"
-fi
+# Resolve device metadata before boot, while CoreSimulator is responsive.
+META=$(bounded 120 xcrun simctl list devices available -j)
+read -r TYPE RUNTIME <<< "$(printf '%s' "$META" | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["deviceTypeIdentifier"]+" "+k for k,v in d.items() for x in v if x["udid"]==sys.argv[1]))' "$DEVICE")"
+DEVICE=$(bounded 90 xcrun simctl create "Premium QA ${GITHUB_RUN_ID:-local}-$$" "$TYPE" "$RUNTIME")
+trap 'bounded 30 xcrun simctl shutdown "$DEVICE" || true; bounded 30 xcrun simctl delete "$DEVICE" || true' EXIT
+bounded 360 xcrun simctl bootstatus "$DEVICE" -b
+bounded 180 xcrun simctl install "$DEVICE" "$APP"
 bounded 60 xcrun simctl launch --terminate-running-process "$DEVICE" "$ID"
 sleep 5
 mkdir -p "$(dirname "$OUT")"
