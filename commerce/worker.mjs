@@ -1,4 +1,8 @@
+import * as jose from 'jose';
+import {PayOS} from '@payos/node';
 import {createCommerceWorker} from './worker-router.mjs';
-// Prelaunch only: no approved production catalog or authentication binding yet.
-const worker=createCommerceWorker({jose:null,catalog:Object.freeze({})});
-export default {fetch(request,env){return worker.fetch(request,{...env,COMMERCE_ENABLED:'false'});}};
+import {createPaymentFactory} from './payment-factory.mjs';
+// No production catalog approved yet. Keep both gates locked.
+const catalog=Object.freeze({});
+const worker=createCommerceWorker({jose,catalog,createPayments:createPaymentFactory({PayOS,plans:catalog})});
+export default {fetch(request,env){return worker.fetch(request,{...env,COMMERCE_ENABLED:'false',PAYMENTS_ENABLED:'false'});}};
