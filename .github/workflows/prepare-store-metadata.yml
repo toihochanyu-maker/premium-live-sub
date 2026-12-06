@@ -5,6 +5,8 @@ on:
     branches: [dev/v2-skills, feature/storekit-competitive-pricing]
     paths:
       - 'marketing/**'
+      - 'docs/v6-device-acceptance.md'
+      - 'docs/app-store-release-gate.md'
       - 'scripts/export-support-site.py'
       - '.github/workflows/prepare-store-metadata.yml'
 permissions:
@@ -25,6 +27,7 @@ jobs:
           test -s release/privacy-draft.md
           test -s release/v6-device-acceptance.md
           cp docs/app-store-release-gate.md release/
+          test -s release/app-store-release-gate.md
           cp marketing/terms-draft-vi.md release/
           python3 scripts/export-support-site.py release/support-site
           test "$(find release/support-site -type f | wc -l)" -eq 3
