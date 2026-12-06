@@ -18,3 +18,6 @@ sleep 5
 mkdir -p "$(dirname "$OUT")"
 xcrun simctl io "$DEVICE" screenshot "$OUT"
 test -s "$OUT"
+# Preserve native dimensions; remove alpha without resizing.
+sips -s format jpeg -s formatOptions 100 "$OUT" --out "${OUT%.png}.jpg" >/dev/null
+sips -g pixelWidth -g pixelHeight -g hasAlpha "${OUT%.png}.jpg"
