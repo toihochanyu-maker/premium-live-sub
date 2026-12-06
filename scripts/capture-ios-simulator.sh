@@ -36,11 +36,13 @@ if ! bounded 90 xcrun simctl install "$DEVICE" "$APP"; then
   bounded 180 xcrun simctl bootstatus "$DEVICE" -b
   bounded 90 xcrun simctl install "$DEVICE" "$APP"
 fi
-bounded 60 xcrun simctl launch "$DEVICE" "$ID"
+bounded 60 xcrun simctl launch --terminate-running-process "$DEVICE" "$ID"
 sleep 5
 mkdir -p "$(dirname "$OUT")"
 bounded 30 xcrun simctl io "$DEVICE" screenshot "$OUT"
 test -s "$OUT"
+# Reject uniform/near-uniform captures using native macOS CoreGraphics.
+bounded 30 swift -e 'import AppKit; import Foundation; guard let image = NSBitmapImageRep(contentsOfFile: CommandLine.arguments[1]) else { exit(1) }; var lo = 1.0; var hi = 0.0; for y in stride(from: 0, to: image.pixelsHigh, by: max(1, image.pixelsHigh / 64)) { for x in stride(from: 0, to: image.pixelsWide, by: max(1, image.pixelsWide / 64)) { if let c = image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) { let v = Double(c.redComponent * 0.299 + c.greenComponent * 0.587 + c.blueComponent * 0.114); lo = min(lo, v); hi = max(hi, v) } } }; guard hi - lo > 0.03 else { print("Uniform screenshot"); exit(1) }' "$OUT"
 # Preserve native dimensions; remove alpha without resizing.
 sips -s format jpeg -s formatOptions 100 "$OUT" --out "${OUT%.png}.jpg" >/dev/null
 sips -g pixelWidth -g pixelHeight -g hasAlpha "${OUT%.png}.jpg"
