@@ -13,6 +13,7 @@ bounded() {
   python3 - "$@" <<'PY'
 import subprocess, sys
 seconds, *cmd = sys.argv[1:]
+print('Running:', *cmd, flush=True, file=sys.stderr)
 try:
     sys.exit(subprocess.run(cmd, timeout=int(seconds)).returncode)
 except subprocess.TimeoutExpired:
@@ -29,7 +30,7 @@ fi
 # Do not block launch evidence on cosmetic status-bar overrides.
 if ! bounded 90 xcrun simctl install "$DEVICE" "$APP"; then
   echo "Install failed; retry on an isolated simulator"
-  read -r TYPE RUNTIME < <(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["deviceTypeIdentifier"]+" "+k for k,v in d.items() for x in v if x["udid"]==sys.argv[1]))' "$DEVICE")
+  read -r TYPE RUNTIME < <(bounded 30 xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["deviceTypeIdentifier"]+" "+k for k,v in d.items() for x in v if x["udid"]==sys.argv[1]))' "$DEVICE")
   DEVICE=$(bounded 60 xcrun simctl create "Premium QA ${GITHUB_RUN_ID:-local}" "$TYPE" "$RUNTIME")
   trap 'bounded 30 xcrun simctl shutdown "$DEVICE" || true; bounded 30 xcrun simctl delete "$DEVICE" || true' EXIT
   bounded 180 xcrun simctl bootstatus "$DEVICE" -b
