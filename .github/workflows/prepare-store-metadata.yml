@@ -5,6 +5,7 @@ on:
     branches: [dev/v2-skills, feature/storekit-competitive-pricing]
     paths:
       - 'marketing/**'
+      - 'scripts/export-support-site.py'
       - '.github/workflows/prepare-store-metadata.yml'
 permissions:
   contents: read
@@ -25,7 +26,8 @@ jobs:
           test -s release/v6-device-acceptance.md
           cp docs/app-store-release-gate.md release/
           cp marketing/terms-draft-vi.md release/
-          cp -R marketing/support-site release/support-site
+          python3 scripts/export-support-site.py release/support-site
+          test "$(find release/support-site -type f | wc -l)" -eq 3
           test -s release/support-site/index.html
           test -s release/terms-draft-vi.md
       - name: Check local support site links
