@@ -23,15 +23,15 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm install --prefix commerce --no-save --no-package-lock --ignore-scripts jose@6.2.19 miniflare@4.20260205.0 @payos/node@2.0.6
-      - run: node --test commerce/*.test.mjs
+      - run: npm install --prefix commerce --no-package-lock --ignore-scripts
+      - run: npm --prefix commerce test
       - name: Validate static deployment
         working-directory: commerce
-        run: npx --yes wrangler@4.102.0 deploy --dry-run
+        run: npx --no-install wrangler deploy --dry-run
       - name: Deploy when authorized
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         working-directory: commerce
-        run: npx --yes wrangler@4.102.0 deploy
+        run: npx --no-install wrangler deploy
       - name: Report missing credentials
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo 'Deployment blocked by missing Cloudflare credentials; dry run only.' >> "$GITHUB_STEP_SUMMARY"
