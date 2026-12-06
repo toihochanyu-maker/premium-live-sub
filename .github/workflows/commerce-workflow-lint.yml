@@ -2,7 +2,7 @@ name: Commerce workflow lint
 on:
   push:
     branches: [feature/storekit-competitive-pricing]
-    paths: ['.github/workflows/**']
+    paths: ['.github/workflows/**', 'scripts/capture-ios-simulator.sh']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,3 +16,15 @@ jobs:
         uses: docker://rhysd/actionlint:1.7.12
         with:
           args: -color .github/workflows/prepare-store-metadata.yml .github/workflows/storekit-runtime-test.yml .github/workflows/commerce-workflow-lint.yml
+      - name: Check simulator shell and embedded Python syntax
+        run: |
+          bash -n scripts/capture-ios-simulator.sh
+          python3 - <<'PY'
+          import pathlib, re
+          for path in [pathlib.Path(".github/workflows/build-v620-logo.yml"), pathlib.Path("scripts/capture-ios-simulator.sh")]:
+              snippets = re.findall(r"python3 -c '([^'\n]+)'", path.read_text())
+              assert snippets, f"No embedded Python found in {path}"
+              for snippet in snippets:
+                  compile(snippet, str(path), "exec")
+              print(f"{path}: {len(snippets)} Python snippets validated")
+          PY
