@@ -1,0 +1,84 @@
+name: Retry Premium simulator visual QA
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Build workflow run ID containing simulator and archive audit artifacts
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source run provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["workflow_id"] == 441213900 and d["head_branch"] == "feature/storekit-competitive-pricing" and d["status"] == "completed"; print(d["head_sha"])'
+      - uses: actions/download-artifact@v4
+        with:
+          name: premium-simulator-build
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: premium-unsigned-archive-audit
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          path: upstream/ios
+      - name: Verify and unpack simulator build
+        run: |
+          shasum -a 256 -c premium-simulator.tar.gz.sha256
+          mkdir -p upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator
+          tar -xzf premium-simulator.tar.gz -C upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator
+      - name: Capture actual app launch
+        timeout-minutes: 12
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; candidates=[x for k,v in sorted(d.items(),reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPhone")]; assert candidates, "No available iPhone simulator"; candidates=[x for x in candidates if x["name"] in ("iPhone 18 Pro","iPhone 17 Pro","iPhone 17","iPhone 16 Pro","iPhone 16","iPhone 15 Pro","iPhone 15","iPhone 14 Pro")]; assert candidates, "No medium Dynamic Island simulator"; candidates.sort(key=lambda x: x.get("state") != "Booted"); print(candidates[0]["udid"])')
+          bash scripts/capture-ios-simulator.sh upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator/LiveSub.app "$DEVICE" visual-qa/launch.png
+          SIZE=$(sips -g pixelWidth -g pixelHeight visual-qa/launch.jpg | awk '/pixelWidth:|pixelHeight:/ {print $2}' | paste -sd x -)
+          case "$SIZE" in
+            1179x2556|1206x2622|2556x1179|2622x1206) echo "Accepted medium iPhone screenshot: $SIZE" ;;
+            *) echo "Unexpected screenshot size: $SIZE"; exit 1 ;;
+          esac
+      - name: Capture required iPad screenshot when supported
+        timeout-minutes: 12
+        run: |
+          IPAD_REQUIRED=$(python3 -c 'import json; d=json.load(open("upstream/ios/archive-audit.json")); f=d["com.premiumlivesub.app"]["device_family"]; assert isinstance(f,list) and f and all(type(x) is int for x in f); print("yes" if 2 in f else "no")')
+          if [ "$IPAD_REQUIRED" = "no" ]; then
+            echo "iPad not declared in release archive"
+            exit 0
+          fi
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[x for k,v in sorted(d.items(),reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPad") and ("13-inch" in x["name"] or "12.9-inch" in x["name"])]; assert c, "Required iPad simulator unavailable"; print(c[0]["udid"])')
+          bash scripts/capture-ios-simulator.sh upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator/LiveSub.app "$DEVICE" visual-qa/ipad-launch.png
+          SIZE=$(sips -g pixelWidth -g pixelHeight visual-qa/ipad-launch.jpg | awk '/pixelWidth:|pixelHeight:/ {print $2}' | paste -sd x -)
+          case "$SIZE" in
+            2064x2752|2048x2732|2752x2064|2732x2048) echo "Accepted iPad screenshot: $SIZE" ;;
+            *) echo "Unexpected iPad screenshot size: $SIZE"; exit 1 ;;
+          esac
+      - name: Generate visual review index
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html import escape
+          root = Path("visual-qa")
+          images = sorted(root.glob("*.jpg"))
+          assert images, "No screenshots"
+          body = "".join(f'<figure><img width="320" src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in images)
+          (root / "review.html").write_text('<!doctype html><meta charset="utf-8"><title>Premium Live Sub visual QA</title><h1>Simulator screenshots — manual review required</h1><p>Launch evidence only; not proof of translation or purchase.</p>' + body)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: premium-visual-qa
+          path: |
+            visual-qa/*.png
+            visual-qa/*.jpg
+            visual-qa/review.html
+          if-no-files-found: error
