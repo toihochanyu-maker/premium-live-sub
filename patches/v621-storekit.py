@@ -136,6 +136,20 @@ final class PremiumStore: ObservableObject {
     }
 }
 '''
+# QA-only purchase guard; preserve quota-0 generated Swift byte-for-byte.
+import os
+if os.environ.get("PREMIUM_QUOTA_QA") == "1":
+    anchor = "    func purchase(_ product: Product) async {\n        guard !isBusy else { return }"
+    assert store.count(anchor) == 1
+    store = store.replace(anchor, anchor + """
+        guard Self.productIDs.contains(product.id), products.contains(where: { $0.id == product.id }) else {
+            message = "Gói không khả dụng."
+            return
+        }
+        guard AppStore.canMakePayments else {
+            message = "Thiết bị không cho phép mua hàng."
+            return
+        }""", 1)
 (views / "PremiumStore.swift").write_text(store)
 
 view = r'''import SwiftUI
