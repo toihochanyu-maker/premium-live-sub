@@ -8,15 +8,31 @@ test -d "$APP"
 ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
 PLATFORM=$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$APP/Info.plist")
 test "$PLATFORM" = iPhoneSimulator
-xcrun simctl boot "$DEVICE" 2>/dev/null || true
-xcrun simctl bootstatus "$DEVICE" -b
-xcrun simctl status_bar "$DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
-trap 'xcrun simctl status_bar "$DEVICE" clear || true' EXIT
-xcrun simctl install "$DEVICE" "$APP"
-xcrun simctl launch "$DEVICE" "$ID"
+# Bound external commands using Python already available on the runner.
+bounded() {
+  python3 - "$@" <<'PY'
+import subprocess, sys
+seconds, *cmd = sys.argv[1:]
+try:
+    sys.exit(subprocess.run(cmd, timeout=int(seconds)).returncode)
+except subprocess.TimeoutExpired:
+    print("Timed out:", cmd, file=sys.stderr)
+    sys.exit(124)
+PY
+}
+bounded 60 xcrun simctl boot "$DEVICE" 2>/dev/null || true
+if ! bounded 180 xcrun simctl bootstatus "$DEVICE" -b; then
+  bounded 60 xcrun simctl shutdown "$DEVICE" || true
+  bounded 60 xcrun simctl boot "$DEVICE"
+  bounded 180 xcrun simctl bootstatus "$DEVICE" -b
+fi
+bounded 30 xcrun simctl status_bar "$DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+trap 'bounded 30 xcrun simctl status_bar "$DEVICE" clear || true' EXIT
+bounded 90 xcrun simctl install "$DEVICE" "$APP"
+bounded 60 xcrun simctl launch "$DEVICE" "$ID"
 sleep 5
 mkdir -p "$(dirname "$OUT")"
-xcrun simctl io "$DEVICE" screenshot "$OUT"
+bounded 30 xcrun simctl io "$DEVICE" screenshot "$OUT"
 test -s "$OUT"
 # Preserve native dimensions; remove alpha without resizing.
 sips -s format jpeg -s formatOptions 100 "$OUT" --out "${OUT%.png}.jpg" >/dev/null
