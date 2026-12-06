@@ -334,6 +334,32 @@ jobs:
             identity-audit.json
             identity-source-audit.json
           if-no-files-found: error
+      - name: Verify unsigned release archive
+        if: matrix.quota == '1'
+        working-directory: upstream/ios
+        run: |
+          xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Release -destination 'generic/platform=iOS' -archivePath "$PWD/build/PremiumLiveSub.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 archive
+          python3 - <<'PY'
+          import pathlib, plistlib, json
+          root = pathlib.Path("build/PremiumLiveSub.xcarchive")
+          app = root / "Products/Applications/LiveSub.app"
+          extension = app / "PlugIns/LiveSubBroadcast.appex"
+          assert (root / "Info.plist").is_file()
+          report = {}
+          for path, expected in [(app, "com.premiumlivesub.app"), (extension, "com.premiumlivesub.app.LiveSubBroadcast")]:
+              with (path / "Info.plist").open("rb") as f:
+                  info = plistlib.load(f)
+              assert info["CFBundleIdentifier"] == expected
+              assert (path / info["CFBundleExecutable"]).is_file()
+              report[expected] = {"device_family": info.get("UIDeviceFamily"), "version": info.get("CFBundleShortVersionString")}
+          pathlib.Path("archive-audit.json").write_text(json.dumps(report, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: matrix.quota == '1'
+        with:
+          name: premium-unsigned-archive-audit
+          path: upstream/ios/archive-audit.json
+          if-no-files-found: error
       - name: Build simulator app for visual QA
         if: matrix.quota == '1'
         working-directory: upstream/ios
