@@ -405,6 +405,18 @@ jobs:
             2064x2752|2048x2732|2752x2064|2732x2048) echo "Accepted iPad screenshot: $SIZE" ;;
             *) echo "Unexpected iPad screenshot size: $SIZE"; exit 1 ;;
           esac
+      - name: Generate visual review index
+        if: matrix.quota == '1'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html import escape
+          root = Path("visual-qa")
+          images = sorted(root.glob("*.jpg"))
+          assert images, "No screenshots"
+          body = "".join(f'<figure><img width="320" src="{escape(p.name)}"><figcaption>{escape(p.name)}</figcaption></figure>' for p in images)
+          (root / "review.html").write_text('<!doctype html><meta charset="utf-8"><title>Premium Live Sub visual QA</title><h1>Simulator screenshots — manual review required</h1><p>Launch evidence only; not proof of translation or purchase.</p>' + body)
+          PY
       - uses: actions/upload-artifact@v4
         if: matrix.quota == '1'
         with:
@@ -412,4 +424,5 @@ jobs:
           path: |
             visual-qa/*.png
             visual-qa/*.jpg
+            visual-qa/review.html
           if-no-files-found: error
