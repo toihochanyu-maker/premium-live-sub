@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/build-v620-logo.yml'
       - 'PremiumLiveSub-AppIcon.png'
+      - 'scripts/capture-ios-simulator.sh'
       - 'patches/v621-storekit.py'
       - 'patches/v622-stable-segments.py'
       - 'patches/v623-quota-core.py'
