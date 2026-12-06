@@ -358,6 +358,12 @@ jobs:
                   with manifest.open("rb") as f:
                       privacy = plistlib.load(f)
                   assert isinstance(privacy, dict), str(manifest)
+                  allowed = {"UserDefaults": {"CA92.1", "1C8F.1", "C56D.1", "AC6B.1"}, "FileTimestamp": {"DDA9.1", "C617.1", "3B52.1", "0A2A.1"}, "SystemBootTime": {"35F9.1", "8FFB.1", "3D61.1"}, "DiskSpace": {"85F4.1", "E174.1", "7D9E.1", "B728.1"}, "ActiveKeyboards": {"3EC4.1", "54BD.1"}}
+                  for entry in privacy.get("NSPrivacyAccessedAPITypes", []):
+                      category = entry["NSPrivacyAccessedAPIType"].removeprefix("NSPrivacyAccessedAPICategory")
+                      reasons = entry["NSPrivacyAccessedAPITypeReasons"]
+                      assert category in allowed and reasons and set(reasons) <= allowed[category], (str(manifest), entry)
+
                   manifests.append({"path": str(manifest.relative_to(path)), "tracking": privacy.get("NSPrivacyTracking"), "accessed_api_types": privacy.get("NSPrivacyAccessedAPITypes", [])})
               report[expected] = {"device_family": info.get("UIDeviceFamily"), "version": info.get("CFBundleShortVersionString"), "permission_purposes": purposes, "privacy_manifests": manifests, "encryption_declaration": info.get("ITSAppUsesNonExemptEncryption"), "privacy_review": "manual review required"}
           pathlib.Path("archive-audit.json").write_text(json.dumps(report, indent=2))
