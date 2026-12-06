@@ -343,8 +343,13 @@ jobs:
         timeout-minutes: 12
         if: matrix.quota == '1'
         run: |
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; candidates=[x for k,v in sorted(d.items(),reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPhone")]; assert candidates, "No available iPhone simulator"; candidates.sort(key=lambda x: ("Duo" in x["name"], x.get("state") != "Booted")); print(candidates[0]["udid"])')
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; candidates=[x for k,v in sorted(d.items(),reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPhone")]; assert candidates, "No available iPhone simulator"; candidates=[x for x in candidates if x["name"] in ("iPhone 18 Pro","iPhone 17 Pro","iPhone 17","iPhone 16 Pro","iPhone 16","iPhone 15 Pro","iPhone 15","iPhone 14 Pro")]; assert candidates, "No medium Dynamic Island simulator"; candidates.sort(key=lambda x: x.get("state") != "Booted"); print(candidates[0]["udid"])')
           bash scripts/capture-ios-simulator.sh upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator/LiveSub.app "$DEVICE" visual-qa/launch.png
+          SIZE=$(sips -g pixelWidth -g pixelHeight visual-qa/launch.jpg | awk '/pixelWidth:|pixelHeight:/ {print $2}' | paste -sd x -)
+          case "$SIZE" in
+            1179x2556|1206x2622|2556x1179|2622x1206) echo "Accepted medium iPhone screenshot: $SIZE" ;;
+            *) echo "Unexpected screenshot size: $SIZE"; exit 1 ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: matrix.quota == '1'
         with:
