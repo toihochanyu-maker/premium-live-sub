@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate and generate localized metadata
         run: |
+          python3 -m unittest discover -s marketing -p 'test_prepare_metadata.py' -v
           python3 marketing/prepare_metadata.py --check
           python3 marketing/prepare_metadata.py --output release/fastlane/metadata
           cp marketing/launch-kit.md marketing/privacy-draft.md marketing/organic-launch-7days.md release/
