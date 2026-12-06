@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createCommerceWorker} from './worker-router.mjs';
+const env={DB:{},COMMERCE_ENABLED:'true',PAYMENTS_ENABLED:'true',JWT_ISSUER:'issuer',JWT_AUDIENCE:'aud',JWT_JWKS_URL:'https://example.com/jwks'};
+const jose={createRemoteJWKSet:()=>null,jwtVerify:async()=>({payload:{sub:'buyer'}})};
+const req=(path,body={},token=false)=>new Request('https://example.com'+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer fixture'}:{})},body:JSON.stringify(body)});
+const worker=createCommerceWorker({jose,catalog:{basic:{}},createPayments:()=>({checkout:async(user,plan)=>({user,plan}),webhook:async body=>{if(!body.valid)throw Error('invalid')}})});
+test('payments disabled by default',async()=>assert.equal((await worker.fetch(req('/api/checkout'),{...env,PAYMENTS_ENABLED:'false'})).status,503));
+test('checkout requires authentication',async()=>assert.equal((await worker.fetch(req('/api/checkout',{planId:'basic'}),env)).status,401));
+test('unknown plan rejected',async()=>assert.equal((await worker.fetch(req('/api/checkout',{planId:'unknown'},true),env)).status,400));
+test('checkout derives identity from JWT',async()=>assert.deepEqual(await (await worker.fetch(req('/api/checkout',{planId:'basic',userId:'attacker'},true),env)).json(),{user:JSON.stringify(['issuer','buyer']),plan:'basic'}));
+test('webhook rejects invalid event',async()=>assert.equal((await worker.fetch(req('/api/payos/webhook'),env)).status,400));
+test('webhook accepts verified event without user JWT',async()=>assert.equal((await worker.fetch(req('/api/payos/webhook',{valid:true}),env)).status,200));
