@@ -213,7 +213,17 @@ jobs:
           git clone --quiet https://github.com/INNERLUXES/privacy-manifest-check.git "$RUNNER_TEMP/privacy-manifest-check"
           git -C "$RUNNER_TEMP/privacy-manifest-check" checkout --quiet ebce0240df6760890b5646ea5fd6669302389957
           node --version
-          node "$RUNNER_TEMP/privacy-manifest-check/bin/privacy-manifest-check.js" upstream/ios --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          AUDIT_DIR="$RUNNER_TEMP/privacy-audit-source"
+          cp -R upstream/ios "$AUDIT_DIR"
+          python3 - "$AUDIT_DIR" <<'PY'
+          import pathlib, plistlib, sys
+          for p in pathlib.Path(sys.argv[1]).rglob("PrivacyInfo.xcprivacy"):
+              data = plistlib.loads(p.read_bytes())
+              xml = plistlib.dumps(data, fmt=plistlib.FMT_XML)
+              p.write_bytes(b"\n".join(line for line in xml.split(b"\n") if not line.startswith(b"<!DOCTYPE plist PUBLIC ")))
+          PY
+          node "$RUNNER_TEMP/privacy-manifest-check/bin/privacy-manifest-check.js" "$AUDIT_DIR" --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Generate project
         working-directory: upstream/ios
         run: |
