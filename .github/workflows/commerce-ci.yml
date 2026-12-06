@@ -21,4 +21,5 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node --test commerce/commerce.test.mjs commerce/ledger.test.mjs commerce/entitlements.test.mjs commerce/d1-entitlements.test.mjs commerce/entitlement-api.test.mjs
+      - run: npm install --prefix commerce --no-save --no-package-lock --ignore-scripts jose@6.2.19
+      - run: node --test commerce/commerce.test.mjs commerce/ledger.test.mjs commerce/entitlements.test.mjs commerce/d1-entitlements.test.mjs commerce/entitlement-api.test.mjs commerce/jwt-auth.test.mjs
