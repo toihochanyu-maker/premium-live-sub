@@ -351,7 +351,15 @@ jobs:
                   info = plistlib.load(f)
               assert info["CFBundleIdentifier"] == expected
               assert (path / info["CFBundleExecutable"]).is_file()
-              report[expected] = {"device_family": info.get("UIDeviceFamily"), "version": info.get("CFBundleShortVersionString")}
+              purposes = {k: v for k, v in info.items() if k.endswith("UsageDescription")}
+              assert all(isinstance(v, str) and v.strip() for v in purposes.values()), (expected, "Empty permission purpose")
+              manifests = []
+              for manifest in path.rglob("PrivacyInfo.xcprivacy"):
+                  with manifest.open("rb") as f:
+                      privacy = plistlib.load(f)
+                  assert isinstance(privacy, dict), str(manifest)
+                  manifests.append({"path": str(manifest.relative_to(path)), "tracking": privacy.get("NSPrivacyTracking"), "accessed_api_types": privacy.get("NSPrivacyAccessedAPITypes", [])})
+              report[expected] = {"device_family": info.get("UIDeviceFamily"), "version": info.get("CFBundleShortVersionString"), "permission_purposes": purposes, "privacy_manifests": manifests, "encryption_declaration": info.get("ITSAppUsesNonExemptEncryption"), "privacy_review": "manual review required"}
           pathlib.Path("archive-audit.json").write_text(json.dumps(report, indent=2))
           PY
       - uses: actions/upload-artifact@v4
