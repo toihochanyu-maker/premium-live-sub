@@ -21,10 +21,14 @@ jobs:
         run: |
           test -n "$ASC_KEY_ID" && test -n "$ASC_ISSUER_ID" && test -n "$ASC_KEY_BASE64" || { echo "::error::App Store Connect credentials are not configured"; exit 1; }
       - name: Validate Fastfile syntax
-        run: ruby -c fastlane/Fastfile
+        run: |
+          ruby -c fastlane/Fastfile
+          ruby -c scripts/asc-subscription-audit.rb
       - name: Read-only metadata check
         run: |
           command -v fastlane
           fastlane ios check_metadata_api
+      - name: Audit subscription IDs and periods
+        run: ruby scripts/asc-subscription-audit.rb
       - name: Record scope
         run: echo 'Metadata only; IAP, signing, Sandbox and release remain separate gates.' >> "$GITHUB_STEP_SUMMARY"
