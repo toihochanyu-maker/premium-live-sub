@@ -404,7 +404,8 @@ jobs:
         if: matrix.quota == '1'
         timeout-minutes: 12
         run: |
-          if ! python3 -c 'import json,sys; d=json.load(open("upstream/ios/archive-audit.json")); sys.exit(0 if 2 in d["com.premiumlivesub.app"]["device_family"] else 1)'; then
+          IPAD_REQUIRED=$(python3 -c 'import json; d=json.load(open("upstream/ios/archive-audit.json")); f=d["com.premiumlivesub.app"]["device_family"]; assert isinstance(f,list) and f and all(type(x) is int for x in f); print("yes" if 2 in f else "no")')
+          if [ "$IPAD_REQUIRED" = "no" ]; then
             echo "iPad not declared in release archive"
             exit 0
           fi
