@@ -23,4 +23,19 @@ platform :ios do
     precheck(api_key: api_key, app_identifier: identifier, default_rule_level: :error, include_in_app_purchases: false)
     UI.important("IAP metadata and sandbox transactions require separate verification.")
   end
+  desc "Export signed App Store IPA from an explicitly prepared release archive; no upload"
+  lane :export_signed_archive do
+    archive = File.expand_path(ENV.fetch("RELEASE_ARCHIVE"))
+    UI.user_error!("Missing archive") unless File.directory?(archive) && archive.end_with?(".xcarchive")
+    team = ENV.fetch("APPLE_TEAM_ID")
+    UI.user_error!("Invalid team ID") unless team.match?(/\A[A-Z0-9]{10}\z/)
+    build_app(
+      skip_build_archive: true,
+      archive_path: archive,
+      export_method: "app-store",
+      export_team_id: team,
+      output_directory: File.expand_path("../release-output", __dir__),
+      output_name: "PremiumLiveSub.ipa"
+    )
+  end
 end
