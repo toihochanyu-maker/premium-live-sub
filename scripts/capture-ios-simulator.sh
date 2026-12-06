@@ -50,8 +50,15 @@ sleep 5
 mkdir -p "$(dirname "$OUT")"
 bounded 30 xcrun simctl io "$DEVICE" screenshot "$OUT"
 test -s "$OUT"
-# Reject uniform/near-uniform captures using native macOS CoreGraphics.
-bounded 180 swift -e 'import AppKit; import Foundation; guard let data = try? Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])), let image = NSBitmapImageRep(data: data) else { exit(1) }; var lo = 1.0; var hi = 0.0; for y in stride(from: 0, to: image.pixelsHigh, by: max(1, image.pixelsHigh / 64)) { for x in stride(from: 0, to: image.pixelsWide, by: max(1, image.pixelsWide / 64)) { if let c = image.colorAt(x: x, y: y)?.usingColorSpace(NSColorSpace.deviceRGB) { let r = Double(c.redComponent); let g = Double(c.greenComponent); let b = Double(c.blueComponent); let v = r * 0.299 + g * 0.587 + b * 0.114; lo = min(lo, v); hi = max(hi, v) } } }; guard hi - lo > 0.03 else { print("Uniform screenshot"); exit(1) }' "$OUT"
+# Decode with Pillow rather than compiling Swift on the busy simulator host.
+if ! python3 -c 'import PIL' 2>/dev/null; then
+  bounded 120 python3 -m venv "${RUNNER_TEMP:-/tmp}/premium-image-qa-$$"
+  QA_PY="${RUNNER_TEMP:-/tmp}/premium-image-qa-$$/bin/python"
+  bounded 120 "$QA_PY" -m pip install 'Pillow==12.0.0'
+else
+  QA_PY=python3
+fi
+bounded 30 "$QA_PY" -c 'import sys; from PIL import Image; im=Image.open(sys.argv[1]).convert("L"); lo,hi=im.getextrema(); print(f"Screenshot luminance range: {lo}..{hi}"); sys.exit(0 if hi-lo>0.03*255 else 1)' "$OUT"
 # Preserve native dimensions; remove alpha without resizing.
 sips -s format jpeg -s formatOptions 100 "$OUT" --out "${OUT%.png}.jpg" >/dev/null
 sips -g pixelWidth -g pixelHeight -g hasAlpha "${OUT%.png}.jpg"
