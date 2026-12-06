@@ -26,8 +26,7 @@ if ! bounded 180 xcrun simctl bootstatus "$DEVICE" -b; then
   bounded 60 xcrun simctl boot "$DEVICE"
   bounded 180 xcrun simctl bootstatus "$DEVICE" -b
 fi
-bounded 30 xcrun simctl status_bar "$DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
-trap 'bounded 30 xcrun simctl status_bar "$DEVICE" clear || true' EXIT
+# Do not block launch evidence on cosmetic status-bar overrides.
 bounded 90 xcrun simctl install "$DEVICE" "$APP"
 bounded 60 xcrun simctl launch "$DEVICE" "$ID"
 sleep 5
