@@ -1,0 +1,4 @@
+# Read-only metadata checks; run after App Store Connect authorization.
+unreachable_urls(level: :error)
+negative_apple_sentiment(level: :warn)
+curse_words(level: :warn)
