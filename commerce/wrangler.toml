@@ -1,6 +1,7 @@
 main = "./worker.mjs"
 name = "premium-live-sub-prelaunch"
 compatibility_date = "2026-12-05"
+compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
 [assets]
