@@ -347,5 +347,7 @@ jobs:
         if: matrix.quota == '1'
         with:
           name: premium-visual-qa
-          path: visual-qa/launch.png
+          path: |
+            visual-qa/launch.png
+            visual-qa/launch.jpg
           if-no-files-found: error
