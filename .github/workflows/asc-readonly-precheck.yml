@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - 'fastlane/**'
-      - 'scripts/asc-subscription-audit.rb'
+      - 'scripts/asc-subscription-audit*.rb'
       - '.github/workflows/asc-readonly-precheck.yml'
 permissions:
   contents: read
@@ -14,6 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ruby -c fastlane/Fastfile && ruby -c scripts/asc-subscription-audit.rb
+      - run: gem install minitest -v 5.25.5 --no-document
+      - run: ruby scripts/asc-subscription-audit-test.rb
   precheck:
     if: github.event_name == 'workflow_dispatch'
     needs: syntax
