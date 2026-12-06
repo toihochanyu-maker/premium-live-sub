@@ -206,6 +206,14 @@ jobs:
               s = s.replace(anchor, "        UILaunchScreen: {}\n" + anchor, 1)
           p.write_text(s)
           PY
+      - name: Independent privacy source audit
+        if: matrix.quota == '1'
+        timeout-minutes: 5
+        run: |
+          git clone --quiet https://github.com/INNERLUXES/privacy-manifest-check.git "$RUNNER_TEMP/privacy-manifest-check"
+          git -C "$RUNNER_TEMP/privacy-manifest-check" checkout --quiet ebce0240df6760890b5646ea5fd6669302389957
+          node --version
+          node "$RUNNER_TEMP/privacy-manifest-check/bin/privacy-manifest-check.js" upstream/ios --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Generate project
         working-directory: upstream/ios
         run: |
