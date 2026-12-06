@@ -38,4 +38,17 @@ platform :ios do
       output_name: "PremiumLiveSub.ipa"
     )
   end
+  desc "Install existing App Store signing assets in CI; never create or revoke certificates"
+  lane :install_release_signing do
+    UI.user_error!("CI only") unless is_ci
+    %w[MATCH_GIT_URL MATCH_PASSWORD APPLE_TEAM_ID RELEASE_EXTENSION_ID].each do |name|
+      UI.user_error!("Missing #{name}") if ENV.fetch(name, "").strip.empty?
+    end
+    extension = ENV.fetch("RELEASE_EXTENSION_ID")
+    UI.user_error!("Unexpected extension identifier") unless extension.start_with?("com.premiumlivesub.app.")
+    setup_ci
+    match(type: "appstore", readonly: true, storage_mode: "git",
+      git_url: ENV.fetch("MATCH_GIT_URL"), team_id: ENV.fetch("APPLE_TEAM_ID"),
+      app_identifier: ["com.premiumlivesub.app", extension])
+  end
 end
