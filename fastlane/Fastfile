@@ -1,0 +1,9 @@
+default_platform(:ios)
+platform :ios do
+  desc "Check existing App Store metadata without uploading or submitting"
+  lane :check_metadata do
+    identifier = ENV.fetch("APP_IDENTIFIER")
+    UI.user_error!("Missing app identifier") if identifier.strip.empty?
+    precheck(app_identifier: identifier, default_rule_level: :error, include_in_app_purchases: true)
+  end
+end
