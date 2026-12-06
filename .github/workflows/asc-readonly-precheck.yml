@@ -1,0 +1,30 @@
+name: Apple metadata read-only precheck
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  precheck:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      APP_IDENTIFIER: com.premiumlivesub.app
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+      FASTLANE_SKIP_UPDATE_CHECK: '1'
+      FASTLANE_OPT_OUT_USAGE: '1'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require Apple credentials
+        run: |
+          test -n "$ASC_KEY_ID" && test -n "$ASC_ISSUER_ID" && test -n "$ASC_KEY_BASE64" || { echo "::error::App Store Connect credentials are not configured"; exit 1; }
+      - name: Validate Fastfile syntax
+        run: ruby -c fastlane/Fastfile
+      - name: Read-only metadata check
+        run: |
+          command -v fastlane
+          fastlane ios check_metadata_api
+      - name: Record scope
+        run: echo 'Metadata only; IAP, signing, Sandbox and release remain separate gates.' >> "$GITHUB_STEP_SUMMARY"
