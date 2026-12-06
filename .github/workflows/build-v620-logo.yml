@@ -418,6 +418,22 @@ jobs:
         working-directory: upstream/ios
         run: |
           xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-simulator CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 build
+      - name: Package reusable simulator build
+        if: matrix.quota == '1'
+        run: |
+          tar -czf premium-simulator.tar.gz -C upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator LiveSub.app
+          shasum -a 256 premium-simulator.tar.gz > premium-simulator.tar.gz.sha256
+      - name: Preserve simulator build before visual QA
+        if: matrix.quota == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: premium-simulator-build
+          path: |
+            premium-simulator.tar.gz
+            premium-simulator.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
       - name: Capture actual app launch
         timeout-minutes: 12
         if: matrix.quota == '1'
