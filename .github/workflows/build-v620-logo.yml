@@ -182,6 +182,8 @@ jobs:
           p.write_bytes(plistlib.dumps(data))
           PY
       - name: Preserve camera permission in generated project
+        env:
+          PREMIUM_QUOTA_QA: ${{ matrix.quota }}
         working-directory: upstream/ios
         run: |
           python3 - <<'PY'
@@ -192,6 +194,14 @@ jobs:
           assert s.count(anchor) == 1
           if "NSCameraUsageDescription:" not in s:
               s = s.replace(anchor, '        NSCameraUsageDescription: "Premium Live Sub sử dụng camera để chụp ảnh cần dịch."\n' + anchor, 1)
+          import re, os
+          if os.environ.get("PREMIUM_QUOTA_QA") == "1":
+              for key, purpose in {
+                  "NSMicrophoneUsageDescription": "Premium Live Sub sử dụng microphone làm nguồn âm thanh thay thế để tạo phụ đề.",
+                  "NSSpeechRecognitionUsageDescription": "Premium Live Sub nhận dạng giọng nói từ âm thanh để tạo phụ đề theo thời gian thực."
+              }.items():
+                  s, count = re.subn(r"(?m)^        " + key + r":.*$", '        ' + key + ': "' + purpose + '"', s)
+                  assert count == 1, key
           if not any(key + ":" in s for key in ("UILaunchScreen", "UILaunchStoryboardName", "UILaunchStoryboards", "UILaunchScreens")):
               s = s.replace(anchor, "        UILaunchScreen: {}\n" + anchor, 1)
           p.write_text(s)
