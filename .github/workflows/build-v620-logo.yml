@@ -333,3 +333,19 @@ jobs:
             identity-audit.json
             identity-source-audit.json
           if-no-files-found: error
+      - name: Build simulator app for visual QA
+        if: matrix.quota == '1'
+        working-directory: upstream/ios
+        run: |
+          xcodebuild -project LiveSub.xcodeproj -scheme LiveSub -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-simulator CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 build
+      - name: Capture actual app launch
+        if: matrix.quota == '1'
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in sorted(d.items(),reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          bash scripts/capture-ios-simulator.sh upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator/LiveSub.app "$DEVICE" visual-qa/launch.png
+      - uses: actions/upload-artifact@v4
+        if: matrix.quota == '1'
+        with:
+          name: premium-visual-qa
+          path: visual-qa/launch.png
+          if-no-files-found: error
