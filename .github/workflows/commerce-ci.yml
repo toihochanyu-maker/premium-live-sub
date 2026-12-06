@@ -23,3 +23,9 @@ jobs:
           package-manager-cache: false
       - run: npm install --prefix commerce --no-save --no-package-lock --ignore-scripts jose@6.2.19 miniflare@4.20260205.0 @payos/node@2.0.6
       - run: node --test commerce/*.test.mjs
+
+      - name: Validate Worker deployment bundle without publishing
+        working-directory: commerce
+        run: npx --yes wrangler@4.102.0 deploy --dry-run --outdir /tmp/premium-worker-bundle
+        env:
+          WRANGLER_SEND_METRICS: 'false'
