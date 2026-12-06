@@ -21,6 +21,8 @@ except subprocess.TimeoutExpired:
     sys.exit(124)
 PY
 }
+# Capture runtime mounts before boot (actions/runner-images#15334).
+bounded 30 xcrun simctl runtime list || true
 # Resolve device metadata before boot, while CoreSimulator is responsive.
 META=$(bounded 120 xcrun simctl list devices available -j)
 read -r TYPE RUNTIME <<< "$(printf '%s' "$META" | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["deviceTypeIdentifier"]+" "+k for k,v in d.items() for x in v if x["udid"]==sys.argv[1]))' "$DEVICE")"
@@ -32,6 +34,7 @@ cleanup() {
     bounded 10 xcodebuild -version || true
     bounded 10 df -h "$HOME" || true
     bounded 10 vm_stat || true
+    bounded 30 log show --last 15m --style compact --predicate 'process == "simdiskimaged" OR process == "cryptexd"' || true
     bounded 10 ps -axo pid,pcpu,pmem,comm | sort -k2,2nr | head -25 || true
     bounded 15 xcrun simctl list devices booted || true
   fi
