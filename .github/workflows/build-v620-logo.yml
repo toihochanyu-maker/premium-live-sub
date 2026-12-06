@@ -390,11 +390,26 @@ jobs:
             1179x2556|1206x2622|2556x1179|2622x1206) echo "Accepted medium iPhone screenshot: $SIZE" ;;
             *) echo "Unexpected screenshot size: $SIZE"; exit 1 ;;
           esac
+      - name: Capture required iPad screenshot when supported
+        if: matrix.quota == '1'
+        timeout-minutes: 12
+        run: |
+          if ! python3 -c 'import json,sys; d=json.load(open("upstream/ios/archive-audit.json")); sys.exit(0 if 2 in d["com.premiumlivesub.app"]["device_family"] else 1)'; then
+            echo "iPad not declared in release archive"
+            exit 0
+          fi
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; c=[x for k,v in sorted(d.items(),reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPad") and ("13-inch" in x["name"] or "12.9-inch" in x["name"])]; assert c, "Required iPad simulator unavailable"; print(c[0]["udid"])')
+          bash scripts/capture-ios-simulator.sh upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator/LiveSub.app "$DEVICE" visual-qa/ipad-launch.png
+          SIZE=$(sips -g pixelWidth -g pixelHeight visual-qa/ipad-launch.jpg | awk '/pixelWidth:|pixelHeight:/ {print $2}' | paste -sd x -)
+          case "$SIZE" in
+            2064x2752|2048x2732|2752x2064|2732x2048) echo "Accepted iPad screenshot: $SIZE" ;;
+            *) echo "Unexpected iPad screenshot size: $SIZE"; exit 1 ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: matrix.quota == '1'
         with:
           name: premium-visual-qa
           path: |
-            visual-qa/launch.png
-            visual-qa/launch.jpg
+            visual-qa/*.png
+            visual-qa/*.jpg
           if-no-files-found: error
