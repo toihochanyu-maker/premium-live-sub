@@ -44,3 +44,13 @@ test -s "$OUT"
 # Preserve native dimensions; remove alpha without resizing.
 sips -s format jpeg -s formatOptions 100 "$OUT" --out "${OUT%.png}.jpg" >/dev/null
 sips -g pixelWidth -g pixelHeight -g hasAlpha "${OUT%.png}.jpg"
+# Validate actual decoded JPEG and preserve original screenshot dimensions.
+PNG_WIDTH=$(sips -g pixelWidth "$OUT" | awk '/pixelWidth:/ {print $2}')
+PNG_HEIGHT=$(sips -g pixelHeight "$OUT" | awk '/pixelHeight:/ {print $2}')
+JPEG_INFO=$(sips -g pixelWidth -g pixelHeight -g hasAlpha -g format "${OUT%.png}.jpg")
+test "$PNG_WIDTH" -gt 0
+test "$PNG_HEIGHT" -gt 0
+test "$(echo "$JPEG_INFO" | awk '/pixelWidth:/ {print $2}')" = "$PNG_WIDTH"
+test "$(echo "$JPEG_INFO" | awk '/pixelHeight:/ {print $2}')" = "$PNG_HEIGHT"
+test "$(echo "$JPEG_INFO" | awk '/hasAlpha:/ {print $2}')" = no
+test "$(echo "$JPEG_INFO" | awk '/format:/ {print $2}')" = jpeg
