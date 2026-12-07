@@ -1,5 +1,8 @@
 name: Retry Premium simulator visual QA
 on:
+  push:
+    branches: [feature/storekit-competitive-pricing]
+    paths: ['.github/workflows/retry-simulator-visual-qa.yml']
   workflow_dispatch:
     inputs:
       source_run:
@@ -12,13 +15,15 @@ permissions:
 jobs:
   visual:
     runs-on: xcode-27
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      PREMIUM_STORE_SCREENSHOTS: '1'
+      SOURCE_RUN: ${{ inputs.source_run || '47614080842' }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify source run provenance
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN: ${{ inputs.source_run }}
         run: |
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["workflow_id"] == 441213900 and d["head_branch"] == "feature/storekit-competitive-pricing" and d["status"] == "completed"; print(d["head_sha"])'
@@ -26,18 +31,26 @@ jobs:
         with:
           name: premium-simulator-build
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.source_run }}
+          run-id: ${{ env.SOURCE_RUN }}
       - uses: actions/download-artifact@v4
         with:
           name: premium-unsigned-archive-audit
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.source_run }}
+          run-id: ${{ env.SOURCE_RUN }}
           path: upstream/ios
       - name: Verify and unpack simulator build
         run: |
           shasum -a 256 -c premium-simulator.tar.gz.sha256
           mkdir -p upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator
           tar -xzf premium-simulator.tar.gz -C upstream/ios/build-simulator/Build/Products/Debug-iphonesimulator
+      - name: Install simulator-only speech permission tool
+        timeout-minutes: 8
+        run: |
+          if ! command -v applesimutils >/dev/null; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew tap wix/brew
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install applesimutils
+          fi
+          applesimutils --version
       - name: Capture actual app launch
         timeout-minutes: 12
         run: |
