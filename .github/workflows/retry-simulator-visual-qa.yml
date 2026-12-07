@@ -48,7 +48,12 @@ jobs:
         run: |
           if ! command -v applesimutils >/dev/null; then
             HOMEBREW_NO_AUTO_UPDATE=1 brew tap wix/brew
-            HOMEBREW_NO_AUTO_UPDATE=1 brew install applesimutils
+            # Homebrew requires formula-specific trust for third-party taps.
+            # This is the upstream Wix formula, used only on an ephemeral QA runner.
+            if brew help trust >/dev/null 2>&1; then
+              brew trust --formula wix/brew/applesimutils
+            fi
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install wix/brew/applesimutils
           fi
           applesimutils --version
       - name: Capture actual app launch
