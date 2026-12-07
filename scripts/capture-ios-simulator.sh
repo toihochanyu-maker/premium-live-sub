@@ -45,6 +45,17 @@ cleanup() {
 trap cleanup EXIT
 bounded 360 xcrun simctl bootstatus "$DEVICE" -b
 bounded 180 xcrun simctl install "$DEVICE" "$APP"
+# Store screenshots use an ephemeral simulator only. Do not alter production
+# permissions or application binaries. AppleSimUtils handles Speech Recognition,
+# which is not universally supported by simctl privacy.
+if [ "${PREMIUM_STORE_SCREENSHOTS:-0}" = 1 ]; then
+  bounded 30 xcrun simctl privacy "$DEVICE" grant microphone "$ID"
+  if ! bounded 30 xcrun simctl privacy "$DEVICE" grant speech-recognition "$ID"; then
+    command -v applesimutils >/dev/null
+    bounded 120 applesimutils --byId "$DEVICE" --bundle "$ID" --setPermissions "speech=YES"
+  fi
+  bounded 120 xcrun simctl bootstatus "$DEVICE" -b
+fi
 bounded 60 xcrun simctl launch --terminate-running-process "$DEVICE" "$ID"
 sleep 5
 mkdir -p "$(dirname "$OUT")"
