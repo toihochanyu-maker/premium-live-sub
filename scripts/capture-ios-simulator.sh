@@ -49,7 +49,11 @@ bounded 180 xcrun simctl install "$DEVICE" "$APP"
 # permissions or application binaries. AppleSimUtils handles Speech Recognition,
 # which is not universally supported by simctl privacy.
 if [ "${PREMIUM_STORE_SCREENSHOTS:-0}" = 1 ]; then
-  bounded 30 xcrun simctl privacy "$DEVICE" grant microphone "$ID"
+  if ! bounded 90 xcrun simctl privacy "$DEVICE" grant microphone "$ID"; then
+    echo "simctl microphone grant failed; trying AppleSimUtils" >&2
+    command -v applesimutils >/dev/null
+    bounded 120 applesimutils --byId "$DEVICE" --bundle "$ID" --setPermissions "microphone=YES"
+  fi
   if ! bounded 30 xcrun simctl privacy "$DEVICE" grant speech-recognition "$ID"; then
     command -v applesimutils >/dev/null
     bounded 120 applesimutils --byId "$DEVICE" --bundle "$ID" --setPermissions "speech=YES"
