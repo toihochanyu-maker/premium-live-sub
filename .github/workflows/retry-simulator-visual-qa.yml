@@ -2,7 +2,7 @@ name: Retry Premium simulator visual QA
 on:
   push:
     branches: [feature/storekit-competitive-pricing]
-    paths: ['.github/workflows/retry-simulator-visual-qa.yml']
+    paths: ['.github/workflows/retry-simulator-visual-qa.yml', 'scripts/capture-ios-simulator.sh']
   workflow_dispatch:
     inputs:
       source_run:
@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 45
     env:
       PREMIUM_STORE_SCREENSHOTS: '1'
-      SOURCE_RUN: ${{ inputs.source_run || '47614080842' }}
+      SOURCE_RUN: ${{ inputs.source_run || '48067710370' }}
     steps:
       - uses: actions/checkout@v4
       - name: Verify source run provenance
