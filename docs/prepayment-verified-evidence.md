@@ -6,3 +6,11 @@ Apple screenshot reference: https://developer.apple.com/help/app-store-connect/r
 Fastlane reference: https://docs.fastlane.tools/getting-started/ios/screenshots/
 
 Do not equate launch screenshot with visual content review, ReplayKit playback, signed distribution, or real purchases. Remaining before payment: inspect actual screenshot content, confirm supported device families and any iPad screenshot requirement, review release privacy and metadata, and verify release archive configuration without paid credentials. After enrollment: signing, App Store Connect setup, sandbox and device acceptance. Preserve quota-0 V6.20; no paid provisioning or submission without owner approval.
+
+## CI recheck — 2026-12-10
+
+Head checked: `74ab5aee0dcaa5b6bec925c36368b6fc9da973f0`.
+- [Commerce workflow lint](https://github.com/toihochanyu-maker/premium-live-sub/actions/runs/48135854639): completed, success.
+- [Retry Premium simulator visual QA](https://github.com/toihochanyu-maker/premium-live-sub/actions/runs/48135854628): completed, failure; job `147724009963` cancelled, no step data. Job log retrieval returned HTTP 404 BlobNotFound. Root cause remains unverified; do not infer an app defect or successful capture.
+- No new macOS run requested: remaining free Actions allowance and spending controls have not been verified. Do not rerun until zero-cost execution is established.
+- Lint success is not a substitute for runtime tests, visual acceptance or release archive verification. No change to quota variants or application code in this evidence update.
