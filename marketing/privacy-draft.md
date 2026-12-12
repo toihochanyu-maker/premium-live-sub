@@ -21,3 +21,18 @@ Inspected ios/LiveSub/Translation/TranslationManager.swift at upstream a0a1af0b1
 
 ## MyMemory provider review (2026-12-05)
 Official terms https://mymemory.translated.net/terms-and-conditions restrict resale of services as-is without consent, prohibit quota circumvention, describe long-term storage of submitted segments and potential partner sharing. Whether GET lookup text has the same retention as contributed segments remains unconfirmed. Official limits https://mymemory.translated.net/doc/usagelimits.php specify 5,000 characters/day anonymous and 50,000 with valid contact email; https://mymemory.translated.net/doc/spec.php specifies 500 bytes per GET query. QTranslate reference https://github.com/YoukaiCat/QTranslate/blob/main/doc/free-endpoints.md describes chunking and pacing; do not copy code without license review. Before commercial release verify fallback reachability, provider permission and retention, and test quota exhaustion without stale captions. Preserve stable engine; no provider replacement or paid service authorized by this review.
+
+## Release privacy verification matrix (2026-12-12)
+
+Use synthetic, non-personal speech/text for all QA. Record the exact release commit and device/OS for each case; do not retain real transcripts or audio in public CI artifacts.
+
+| Case | Required evidence before approval |
+| --- | --- |
+| Local translation model available | Confirm whether transcript leaves device; distinguish model download from text transmission. |
+| Local model unavailable | Identify actual fallback destination and payload; verify disclosure before transmission and commercial permission. |
+| Network unavailable or quota exhausted | Confirm clear failure state and no stale captions; preserve quota-0 acceptance and 24-minute behavior. |
+| Speech permission denied or revoked | Verify recovery instructions and no unauthorized capture. |
+| Broadcast stopped | Verify capture stops and document buffer/cache deletion behavior. |
+| Purchase and restore | Identify purchase identifiers and any external transmission; distinguish Apple processing from app collection. |
+
+These are pending verification cases, not passed tests. Do not finalize App Store privacy labels until data retention, linkage, purpose and third-party processing are verified. No change to runtime or entitlement behavior is made by this matrix.
